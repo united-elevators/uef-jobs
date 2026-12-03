@@ -24,12 +24,14 @@ var FORM='https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=x947sYNh40yjf
 var PART={'01':'CABIN BOX','02':'STANDING CABIN','03':'CEILING','04':'COP','05':'PLATFORM','06':'TOP','07':'CHASSIS','08':'CW','09':'CABIN DOOR','10':'LANDING DOOR','11':'CEILING','12':'PLATFORM','13':'TOP','14':'SIDE POST'};
 var MAXLEN=230;
 function q(k){var h=location.hash.slice(1).split('&');for(var i=0;i<h.length;i++){var p=h[i].split('=');if(p[0]==k)return decodeURIComponent((p[1]||'').replace(/\+/g,' '))}return ''}
-var w=q('w'),d=q('d'),j=q('j'),key='uef-sent-'+w;
-var sent={};try{sent=JSON.parse(localStorage.getItem(key)||'{}')}catch(e){}
+var RAW='https://raw.githubusercontent.com/nassermotasim84-sudo/uef-jobs/main/l/';
+var K=(location.search.match(/[?&]k=([A-Za-z0-9]+)/)||[])[1];
+var w,d,key,sent={},LIST=[];
+function start(){document.getElementById('main').innerHTML='';key='uef-sent-'+w;try{sent=JSON.parse(localStorage.getItem(key)||'{}')}catch(e){}
 document.getElementById('ttl').textContent='JOB LIST · '+(w||'');
 document.getElementById('sub').textContent='United Elevators Factory'+(d?' · '+d:'');
 var groups=[],gmap={};
-j.split(';').forEach(function(s){if(!s)return;var a=s.split('~');var code=a[0],dk=(code.split('-')[1]||'');var g=PART[dk]||dk;
+LIST.forEach(function(a){var code=a[0],dk=(code.split('-')[1]||'');var g=PART[dk]||dk;
  if(!gmap[g]){gmap[g]=[];groups.push(g)}gmap[g].push({code:code,cn:a[1]||'',co:a[2]||'',day:a[3]||''})});
 var main=document.getElementById('main');
 if(!groups.length){main.innerHTML='<p class="empty">No open jobs. Well done.</p>'}
@@ -41,6 +43,11 @@ groups.forEach(function(g){var sec=document.createElement('section');sec.classNa
   var dy=document.createElement('span');dy.className='dy';dy.textContent=it.day;
   lb.appendChild(cb);lb.appendChild(t);lb.appendChild(dy);cb.addEventListener('change',function(){lb.classList.toggle('on',cb.checked);upd()});l.appendChild(lb)});
  sec.appendChild(l);main.appendChild(sec)});
+}
+if(K){document.getElementById('main').innerHTML='<p class="empty">Loading...</p>';
+ fetch(RAW+K+'.json',{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(p){w=p.w;d=p.d;LIST=p.j||[];start()})
+ .catch(function(){document.getElementById('main').innerHTML='<p class="empty">This list is not available yet. Try again in a minute.</p>'})}
+else{w=q('w');d=q('d');LIST=q('j').split(';').filter(Boolean).map(function(s){return s.split('~')});start()}
 var btn=document.getElementById('send'),msg=document.getElementById('msg');
 function ticked(){return [].slice.call(document.querySelectorAll('input:checked')).map(function(x){return x.value})}
 function upd(){var n=ticked().length;btn.disabled=!n;btn.textContent=n?('SEND '+n+' DONE'):'Tick the jobs you finished';msg.textContent=''}
