@@ -24,7 +24,7 @@ var FORM='https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=x947sYNh40yjf
 var PART={'01':'CABIN BOX','02':'STANDING CABIN','03':'CEILING','04':'COP','05':'PLATFORM','06':'TOP','07':'CHASSIS','08':'CW','09':'CABIN DOOR','10':'LANDING DOOR','11':'CEILING','12':'PLATFORM','13':'TOP','14':'SIDE POST'};
 var MAXLEN=230;
 function q(k){var h=location.hash.slice(1).split('&');for(var i=0;i<h.length;i++){var p=h[i].split('=');if(p[0]==k)return decodeURIComponent((p[1]||'').replace(/\+/g,' '))}return ''}
-var RAW='https://raw.githubusercontent.com/nassermotasim84-sudo/uef-jobs/main/l/';
+var RAW='https://raw.githubusercontent.com/united-elevators/uef-jobs/main/l/';
 var K=(location.search.match(/[?&]k=([A-Za-z0-9]+)/)||[])[1];
 var w,d,key,sent={},LIST=[];
 function start(){document.getElementById('main').innerHTML='';key='uef-sent-'+w;try{sent=JSON.parse(localStorage.getItem(key)||'{}')}catch(e){}
