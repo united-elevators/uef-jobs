@@ -10,7 +10,7 @@ header{background:var(--navy);color:#fff;padding:14px 16px}header h1{margin:0;fo
 label.job{display:flex;align-items:center;gap:12px;padding:12px 14px;border-top:1px solid var(--line);min-height:56px;cursor:pointer}
 label.job:first-child{border-top:0}label.job input{width:26px;height:26px;accent-color:var(--green);flex:none}
 .cn{font-weight:600;font-size:17px}.co{color:var(--mute);font-size:13px}.dy{margin-left:auto;color:var(--mute);font-size:13px;white-space:nowrap}
-label.job.on{background:var(--gbg)}label.job.sent{opacity:.45}label.job.sent .dy::after{content:" · sent";color:var(--green)}
+label.job.on{background:var(--gbg)}label.job.no{cursor:default;background:#fbf3f3}label.job.no input{visibility:hidden}.nr{color:var(--red);font-size:13px;font-weight:600}label.job.sent{opacity:.45}label.job.sent .dy::after{content:" · sent";color:var(--green)}
 .bar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:12px 12px calc(12px + env(safe-area-inset-bottom))}
 button{width:100%;height:54px;border:0;border-radius:12px;background:var(--green);color:#fff;font-size:18px;font-weight:600}
 button:disabled{background:#b9c2bd}.msg{font-size:13px;color:var(--red);text-align:center;margin:0 0 8px;min-height:0}
@@ -21,7 +21,7 @@ button:disabled{background:#b9c2bd}.msg{font-size:13px;color:var(--red);text-ali
 <div class="bar"><p class="msg" id="msg"></p><button id="send" disabled>Tick the jobs you finished</button></div>
 <script>
 var FORM='https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=x947sYNh40yjfSigGuQTXBjgtCu_eYNAisXT1kwOalpUNzRXSDhYR0U3U1Q5SjZVTU5CQjhRUDlRWC4u&r36f3d7093ecd46f0a2ac92e4027fec98=';
-var PART={'01':'CABIN BOX','02':'STANDING CABIN','03':'CEILING','04':'COP','05':'PLATFORM','06':'TOP','07':'CHASSIS','08':'CW','09':'CABIN DOOR','10':'LANDING DOOR','11':'CEILING','12':'PLATFORM','13':'TOP','14':'SIDE POST'};
+var PART={'01':'CABIN BOX','02':'STANDING CABIN','03':'CEILING','04':'COP','05':'PLATFORM','06':'TOP','07':'CHASSIS','08':'CW','09':'CABIN DOOR','10':'LANDING DOOR','11':'CEILING','12':'PLATFORM','13':'TOP','14':'SIDE POST','15':'LOADING'};
 var MAXLEN=230;
 function q(k){var h=location.hash.slice(1).split('&');for(var i=0;i<h.length;i++){var p=h[i].split('=');if(p[0]==k)return decodeURIComponent((p[1]||'').replace(/\+/g,' '))}return ''}
 var RAW='https://raw.githubusercontent.com/united-elevators/uef-jobs/main/l/';
@@ -31,18 +31,20 @@ function start(){document.getElementById('main').innerHTML='';key='uef-sent-'+w;
 document.getElementById('ttl').textContent='JOB LIST · '+(w||'');
 document.getElementById('sub').textContent='United Elevators Factory'+(d?' · '+d:'');
 var groups=[],gmap={};
-LIST.forEach(function(a){var code=a[0],dk=(code.split('-')[1]||'');var g=PART[dk]||dk;
- if(!gmap[g]){gmap[g]=[];groups.push(g)}gmap[g].push({code:code,cn:a[1]||'',co:a[2]||'',day:a[3]||''})});
+LIST.forEach(function(a){var code=a[0],dk=(code.split('-')[1]||'');var g=dk=='15'?'LOADING '+(a[3]||''):(PART[dk]||dk);
+ if(!gmap[g]){gmap[g]=[];groups.push(g)}gmap[g].push({code:code,cn:a[1]||'',co:a[2]||'',day:dk=='15'?'':(a[3]||''),note:a[4]||''})});
 var main=document.getElementById('main');
 if(!groups.length){main.innerHTML='<p class="empty">No open jobs. Well done.</p>'}
+var LOAD=LIST.length&&(LIST[0][0].split('-')[1]=='15');if(LOAD)document.getElementById('ttl').textContent='LOADING · '+(w||'');
 groups.forEach(function(g){var sec=document.createElement('section');sec.className='sec';var h=document.createElement('h2');h.textContent=g+'  ('+gmap[g].length+')';sec.appendChild(h);
  var l=document.createElement('div');l.className='list';
- gmap[g].forEach(function(it){var lb=document.createElement('label');lb.className='job'+(sent[it.code]?' sent':'');
-  var cb=document.createElement('input');cb.type='checkbox';cb.value=it.code;
-  var t=document.createElement('div');var c1=document.createElement('div');c1.className='cn';c1.textContent=it.cn;var c2=document.createElement('div');c2.className='co';c2.textContent=it.co;t.appendChild(c1);t.appendChild(c2);
+ gmap[g].forEach(function(it){var lb=document.createElement('label');lb.className='job'+(sent[it.code]?' sent':'')+(it.note?' no':'');
+  var cb=document.createElement('input');cb.type='checkbox';cb.value=it.code;if(it.note)cb.disabled=true;
+  var t=document.createElement('div');var c1=document.createElement('div');c1.className='cn';c1.textContent=it.cn;var c2=document.createElement('div');c2.className='co';c2.textContent=it.co;t.appendChild(c1);t.appendChild(c2);if(it.note){var c3=document.createElement('div');c3.className='nr';c3.textContent='✖ '+it.note;t.appendChild(c3)}
   var dy=document.createElement('span');dy.className='dy';dy.textContent=it.day;
   lb.appendChild(cb);lb.appendChild(t);lb.appendChild(dy);cb.addEventListener('change',function(){lb.classList.toggle('on',cb.checked);upd()});l.appendChild(lb)});
  sec.appendChild(l);main.appendChild(sec)});
+try{upd()}catch(e){}
 }
 if(K){document.getElementById('main').innerHTML='<p class="empty">Loading...</p>';
  fetch(RAW+K+'.json',{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(p){w=p.w;d=p.d;LIST=p.j||[];start()})
@@ -50,11 +52,12 @@ if(K){document.getElementById('main').innerHTML='<p class="empty">Loading...</p>
 else{w=q('w');d=q('d');LIST=q('j').split(';').filter(Boolean).map(function(s){return s.split('~')});start()}
 var btn=document.getElementById('send'),msg=document.getElementById('msg');
 function ticked(){return [].slice.call(document.querySelectorAll('input:checked')).map(function(x){return x.value})}
-function upd(){var n=ticked().length;btn.disabled=!n;btn.textContent=n?('SEND '+n+' DONE'):'Tick the jobs you finished';msg.textContent=''}
+function upd(){var n=ticked().length,L=document.getElementById('ttl').textContent.indexOf('LOADING')==0;btn.disabled=!n;btn.textContent=n?('SEND '+n+(L?' DELIVERED':' DONE')):(L?'Tick the cabins you loaded':'Tick the jobs you finished');msg.textContent=''}
 btn.addEventListener('click',function(){var c=ticked(),out=[],len=0;
  for(var i=0;i<c.length;i++){if(len+c[i].length+1>MAXLEN)break;out.push(c[i]);len+=c[i].length+1}
  out.forEach(function(x){sent[x]=1;var cb=document.querySelector('input[value="'+x+'"]');cb.checked=false;cb.parentNode.classList.remove('on');cb.parentNode.classList.add('sent')});
  try{localStorage.setItem(key,JSON.stringify(sent))}catch(e){}
  upd();if(out.length<c.length)msg.textContent='Too many at once: send again for the rest.';
  location.href=FORM+encodeURIComponent(out.join('+'))});
+upd();
 </script></body></html>
