@@ -31,12 +31,12 @@ function start(){document.getElementById('main').innerHTML='';key='uef-sent-'+w;
 document.getElementById('ttl').textContent='JOB LIST · '+(w||'');
 document.getElementById('sub').textContent='United Elevators Factory'+(d?' · '+d:'');
 var groups=[],gmap={};
-LIST.forEach(function(a){var code=a[0],dk=(code.split('-')[1]||'');var g=dk=='15'?'LOADING '+(a[3]||''):(PART[dk]||dk);
- if(!gmap[g]){gmap[g]=[];groups.push(g)}gmap[g].push({code:code,cn:a[1]||'',co:a[2]||'',day:dk=='15'?'':(a[3]||''),note:a[4]||''})});
+LIST.forEach(function(a){var code=a[0],dk=(code.split('-')[1]||'');var LT=dk=='15'&&(a[3]||'').indexOf('LATE|')==0;var g=dk=='15'?(LT?'LATE - NOT LOADED ON ITS DATE':'LOADING '+(a[3]||'')):(PART[dk]||dk);
+ if(!gmap[g]){gmap[g]=[];groups.push(g)}gmap[g].push({code:code,cn:a[1]||'',co:a[2]||'',day:dk=='15'?(LT?'plan '+a[3].slice(5):''):(a[3]||''),note:a[4]||''})});
 var main=document.getElementById('main');
 if(!groups.length){main.innerHTML='<p class="empty">No open jobs. Well done.</p>'}
 var LOAD=LIST.length&&(LIST[0][0].split('-')[1]=='15');if(LOAD)document.getElementById('ttl').textContent='LOADING · '+(w||'');
-groups.forEach(function(g){var sec=document.createElement('section');sec.className='sec';var h=document.createElement('h2');h.textContent=g+'  ('+gmap[g].length+')';sec.appendChild(h);
+groups.forEach(function(g){var sec=document.createElement('section');sec.className='sec';var h=document.createElement('h2');h.textContent=g+'  ('+gmap[g].length+')';if(g.indexOf('LATE')==0)h.style.color='var(--red)';sec.appendChild(h);
  var l=document.createElement('div');l.className='list';
  gmap[g].forEach(function(it){var lb=document.createElement('label');lb.className='job'+(sent[it.code]?' sent':'')+(it.note?' no':'');
   var cb=document.createElement('input');cb.type='checkbox';cb.value=it.code;if(it.note)cb.disabled=true;
