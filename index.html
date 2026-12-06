@@ -18,7 +18,7 @@ button{width:100%;height:54px;border:0;border-radius:12px;background:var(--green
 button:disabled{background:#b9c2bd}.msg{font-size:13px;color:var(--red);text-align:center;margin:0 0 8px;min-height:0}
 .empty{margin:40px 16px;text-align:center;color:var(--mute)}
 </style></head><body>
-<header><h1 id="ttl">JOB LIST</h1><p id="sub"></p><button id="inst" style="display:none;margin-top:10px;background:#fff;color:#1f3864;border:0;border-radius:8px;padding:9px 14px;font-weight:700;font-size:14px">📲 ADD TO HOME SCREEN</button></header>
+<header><h1 id="ttl">JOB LIST</h1><p id="sub"></p><input id="srch" type="search" placeholder="🔍  Search contract no. (e.g. 1237)" autocomplete="off" style="display:block;width:100%;box-sizing:border-box;margin-top:10px;padding:10px 12px;border:0;border-radius:8px;font-size:16px"><button id="inst" style="display:none;margin-top:10px;background:#fff;color:#1f3864;border:0;border-radius:8px;padding:9px 14px;font-weight:700;font-size:14px">📲 ADD TO HOME SCREEN</button></header>
 <div id="ihelp" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:50;padding:24px"><div style="background:#fff;border-radius:12px;padding:18px;max-width:420px;margin:60px auto;font-size:15px;line-height:1.5;color:#111"><b id="ihT">Add to Home screen</b><div id="ihB" style="margin-top:8px"></div><button onclick="document.getElementById('ihelp').style.display='none'" style="margin-top:14px;width:100%;padding:10px;border:0;border-radius:8px;background:#1f3864;color:#fff;font-weight:700">OK</button></div></div>
 <main id="main"></main>
 <div class="bar"><p class="msg" id="msg"></p><button id="send" disabled>Tick the jobs you finished</button></div>
@@ -49,6 +49,7 @@ groups.forEach(function(g){var sec=document.createElement('section');sec.classNa
   lb.appendChild(cb);lb.appendChild(t);lb.appendChild(dy);cb.addEventListener('change',function(){lb.classList.toggle('on',cb.checked);upd()});l.appendChild(lb)});
  sec.appendChild(l);main.appendChild(sec)});
 try{upd()}catch(e){}
+try{window.uefFilter&&window.uefFilter()}catch(e){}
 }
 if(K){document.getElementById('main').innerHTML='<p class="empty">Loading...</p>';
  fetch(RAW+K+'.json',{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(p){w=p.w;d=p.d;LIST=p.j||[];RO=p.ro?1:0;start()})
@@ -80,4 +81,11 @@ b.onclick=function(){
  help('Add to Home screen','1. Tap the <b>⋮</b> (3 dots) at the top right of Chrome.<br>2. Tap <b>Add to Home screen</b> (or <b>Install app</b>).<br>3. Tap <b>Add</b>.')};
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});
 })();
+
+(function(){var sb=document.getElementById('srch');if(!sb)return;
+var norm=function(x){return (x||'').toUpperCase().replace(/[^A-Z0-9]/g,'')};
+function f(){var v=norm(sb.value);[].forEach.call(document.querySelectorAll('section.sec'),function(sec){var n=0;
+ [].forEach.call(sec.querySelectorAll('label.job'),function(lb){var t=norm(lb.textContent);var ok=!v||t.indexOf(v)>=0;lb.style.display=ok?'':'none';if(ok)n++});
+ sec.style.display=n?'':'none'})}
+sb.addEventListener('input',f);window.uefFilter=f})();
 </script></body></html>
