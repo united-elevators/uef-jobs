@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>UEF JOBS</title>
 <meta name="apple-mobile-web-app-title" content="UEF JOBS"><meta name="application-name" content="UEF JOBS"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#1f3864">
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="icon" type="image/png" sizes="512x512" href="icon-512.png"><link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
+<link rel="manifest" href="manifest.json"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="icon" type="image/png" sizes="512x512" href="icon-512.png"><link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
 <style>
 :root{--bg:#f4f5f7;--card:#fff;--ink:#1a1a1a;--mute:#6b6f76;--line:#e3e5e8;--navy:#1f3864;--green:#007a48;--gbg:#e8f6ee;--red:#9b1b1b}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding-bottom:96px}
@@ -18,7 +18,8 @@ button{width:100%;height:54px;border:0;border-radius:12px;background:var(--green
 button:disabled{background:#b9c2bd}.msg{font-size:13px;color:var(--red);text-align:center;margin:0 0 8px;min-height:0}
 .empty{margin:40px 16px;text-align:center;color:var(--mute)}
 </style></head><body>
-<header><h1 id="ttl">JOB LIST</h1><p id="sub"></p></header>
+<header><h1 id="ttl">JOB LIST</h1><p id="sub"></p><button id="inst" style="display:none;margin-top:10px;background:#fff;color:#1f3864;border:0;border-radius:8px;padding:9px 14px;font-weight:700;font-size:14px">📲 ADD TO HOME SCREEN</button></header>
+<div id="ihelp" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:50;padding:24px"><div style="background:#fff;border-radius:12px;padding:18px;max-width:420px;margin:60px auto;font-size:15px;line-height:1.5;color:#111"><b id="ihT">Add to Home screen</b><div id="ihB" style="margin-top:8px"></div><button onclick="document.getElementById('ihelp').style.display='none'" style="margin-top:14px;width:100%;padding:10px;border:0;border-radius:8px;background:#1f3864;color:#fff;font-weight:700">OK</button></div></div>
 <main id="main"></main>
 <div class="bar"><p class="msg" id="msg"></p><button id="send" disabled>Tick the jobs you finished</button></div>
 <script>
@@ -28,6 +29,7 @@ var MAXLEN=230;
 function q(k){var h=location.hash.slice(1).split('&');for(var i=0;i<h.length;i++){var p=h[i].split('=');if(p[0]==k)return decodeURIComponent((p[1]||'').replace(/\+/g,' '))}return ''}
 var RAW='https://raw.githubusercontent.com/united-elevators/uef-jobs/main/l/';
 var K=(location.search.match(/[?&]k=([A-Za-z0-9]+)/)||[])[1];
+try{if(K)localStorage.setItem('uef-key',K);else if(!location.hash)K=localStorage.getItem('uef-key')||''}catch(e){}   // home-screen icon opens without ?k= -> use this phone's saved list
 var w,d,key,sent={},LIST=[],RO=0;
 function start(){document.getElementById('main').innerHTML='';key='uef-sent-'+w;try{sent=JSON.parse(localStorage.getItem(key)||'{}')}catch(e){}
 document.getElementById('ttl').textContent='JOB LIST · '+(w||'');
@@ -62,4 +64,20 @@ btn.addEventListener('click',function(){var c=ticked(),out=[],len=0;
  upd();if(out.length<c.length)msg.textContent='Too many at once: send again for the rest.';
  location.href=FORM+encodeURIComponent(out.join('+'))});
 upd();
+
+(function(){var b=document.getElementById('inst'),dp=null,ua=navigator.userAgent||'';
+var standalone=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone;if(standalone||!K)return;
+var ios=/iPhone|iPad|iPod/i.test(ua),inApp=/WhatsApp|FBAN|FBAV|Instagram|; wv\)/i.test(ua),samsung=/SamsungBrowser/i.test(ua);
+b.style.display='inline-block';
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();dp=e});
+window.addEventListener('appinstalled',function(){b.style.display='none'});
+function help(t,h){document.getElementById('ihT').textContent=t;document.getElementById('ihB').innerHTML=h;document.getElementById('ihelp').style.display='block'}
+b.onclick=function(){
+ if(dp){dp.prompt();dp.userChoice.then(function(){dp=null});return}
+ if(inApp)return help('Open in the browser first',ios?'1. Tap <b>⋯</b> or the <b>Safari</b> icon at the bottom/top.<br>2. Choose <b>Open in Safari</b>.<br>3. In Safari press this button again.':'1. Tap the <b>⋮</b> (3 dots) at the top right.<br>2. Choose <b>Open in Chrome</b> (or Open in browser).<br>3. In Chrome press this button again.');
+ if(ios)return help('Add to Home Screen','1. Tap the <b>Share</b> button <b>⬆</b> (square with arrow) at the bottom.<br>2. Scroll down and tap <b>Add to Home Screen</b>.<br>3. Tap <b>Add</b>.');
+ if(samsung)return help('Add to Home screen','1. Tap the <b>≡</b> menu at the bottom right.<br>2. Tap <b>Add page to</b> &gt; <b>Home screen</b>.<br>3. Tap <b>Add</b>.');
+ help('Add to Home screen','1. Tap the <b>⋮</b> (3 dots) at the top right of Chrome.<br>2. Tap <b>Add to Home screen</b> (or <b>Install app</b>).<br>3. Tap <b>Add</b>.')};
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});
+})();
 </script></body></html>
