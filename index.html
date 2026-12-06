@@ -28,7 +28,7 @@ var MAXLEN=230;
 function q(k){var h=location.hash.slice(1).split('&');for(var i=0;i<h.length;i++){var p=h[i].split('=');if(p[0]==k)return decodeURIComponent((p[1]||'').replace(/\+/g,' '))}return ''}
 var RAW='https://raw.githubusercontent.com/united-elevators/uef-jobs/main/l/';
 var K=(location.search.match(/[?&]k=([A-Za-z0-9]+)/)||[])[1];
-var w,d,key,sent={},LIST=[];
+var w,d,key,sent={},LIST=[],RO=0;
 function start(){document.getElementById('main').innerHTML='';key='uef-sent-'+w;try{sent=JSON.parse(localStorage.getItem(key)||'{}')}catch(e){}
 document.getElementById('ttl').textContent='JOB LIST · '+(w||'');
 document.getElementById('sub').textContent='United Elevators Factory'+(d?' · '+d:'');
@@ -36,20 +36,20 @@ var groups=[],gmap={};
 LIST.forEach(function(a){var code=a[0],dk=(code.split('-')[1]||'');var LT=dk=='15'&&(a[3]||'').indexOf('LATE|')==0;var g=dk=='15'?(LT?'LATE - NOT LOADED ON ITS DATE':'LOADING '+(a[3]||'')):(PART[dk]||dk);
  if(!gmap[g]){gmap[g]=[];groups.push(g)}gmap[g].push({code:code,cn:a[1]||'',co:a[2]||'',day:dk=='15'?(LT?'plan '+a[3].slice(5):''):(a[3]||''),note:a[4]||''})});
 var main=document.getElementById('main');
-if(!groups.length){main.innerHTML='<p class="empty">No open jobs. Well done.</p>'}
-var LOAD=LIST.length&&(LIST[0][0].split('-')[1]=='15');if(LOAD)document.getElementById('ttl').textContent='LOADING · '+(w||'');
+if(!groups.length){main.innerHTML='<p class="empty">'+(RO?'Nothing planned for loading.':'No open jobs. Well done.')+'</p>'}
+var LOAD=RO||(LIST.length&&(LIST[0][0].split('-')[1]=='15'));if(LOAD)document.getElementById('ttl').textContent='LOADING · '+(RO?'VIEW ONLY · ':'')+(w||'');if(RO){var bb=document.querySelector('.bar');if(bb)bb.style.display='none';document.body.style.paddingBottom='24px'}
 groups.forEach(function(g){var sec=document.createElement('section');sec.className='sec';var h=document.createElement('h2');h.textContent=g+'  ('+gmap[g].length+')';if(g.indexOf('LATE')==0)h.style.color='var(--red)';sec.appendChild(h);
  var l=document.createElement('div');l.className='list';
  gmap[g].forEach(function(it){var lb=document.createElement('label');lb.className='job'+(sent[it.code]?' sent':'')+(it.note?' no':'');
-  var cb=document.createElement('input');cb.type='checkbox';cb.value=it.code;if(it.note)cb.disabled=true;
-  var t=document.createElement('div');var c1=document.createElement('div');c1.className='cn';c1.textContent=it.cn;var c2=document.createElement('div');c2.className='co';c2.textContent=it.co;t.appendChild(c1);t.appendChild(c2);if(it.note){var c3=document.createElement('div');c3.className='nr';c3.textContent='✖ '+it.note;t.appendChild(c3)}
+  var cb=document.createElement('input');cb.type='checkbox';cb.value=it.code;if(it.note||RO)cb.disabled=true;if(RO)cb.style.display='none';
+  var t=document.createElement('div');var c1=document.createElement('div');c1.className='cn';c1.textContent=it.cn;var c2=document.createElement('div');c2.className='co';c2.textContent=it.co;t.appendChild(c1);t.appendChild(c2);if(it.note){var c3=document.createElement('div');c3.className='nr';c3.textContent='✖ '+it.note;t.appendChild(c3)}else if(RO){var c4=document.createElement('div');c4.className='nr';c4.style.color='var(--green)';c4.textContent='✔ READY';t.appendChild(c4)}
   var dy=document.createElement('span');dy.className='dy';dy.textContent=it.day;
   lb.appendChild(cb);lb.appendChild(t);lb.appendChild(dy);cb.addEventListener('change',function(){lb.classList.toggle('on',cb.checked);upd()});l.appendChild(lb)});
  sec.appendChild(l);main.appendChild(sec)});
 try{upd()}catch(e){}
 }
 if(K){document.getElementById('main').innerHTML='<p class="empty">Loading...</p>';
- fetch(RAW+K+'.json',{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(p){w=p.w;d=p.d;LIST=p.j||[];start()})
+ fetch(RAW+K+'.json',{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(p){w=p.w;d=p.d;LIST=p.j||[];RO=p.ro?1:0;start()})
  .catch(function(){document.getElementById('main').innerHTML='<p class="empty">This list is not available yet. Try again in a minute.</p>'})}
 else{w=q('w');d=q('d');LIST=q('j').split(';').filter(Boolean).map(function(s){return s.split('~')});start()}
 var btn=document.getElementById('send'),msg=document.getElementById('msg');
