@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>UEF JOBS</title>
 <meta name="apple-mobile-web-app-title" content="UEF JOBS"><meta name="application-name" content="UEF JOBS"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#1f3864">
-<link rel="manifest" href="manifest.json"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="icon" type="image/png" sizes="512x512" href="icon-512.png"><link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
+<script>(function(){var k=(location.search.match(/[?&]k=([A-Za-z0-9]+)/)||[])[1];if(!k){try{k=localStorage.getItem("uef-key")}catch(e){}}var l=document.createElement("link");l.rel="manifest";l.href=k?"m/"+k+".json":"manifest.json";document.head.appendChild(l)})()</script><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="icon" type="image/png" sizes="512x512" href="icon-512.png"><link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
 <style>
 :root{--bg:#f4f5f7;--card:#fff;--ink:#1a1a1a;--mute:#6b6f76;--line:#e3e5e8;--navy:#1f3864;--green:#007a48;--gbg:#e8f6ee;--red:#9b1b1b}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding-bottom:96px}
@@ -62,7 +62,7 @@ if(RO){var tot=LIST.length,rd=LIST.filter(function(a){return !a[4]}).length,lt=L
   sec.appendChild(l);bd.appendChild(sec)});
  try{window.uefFilter&&window.uefFilter()}catch(e){}
  return}
-if(!groups.length){main.innerHTML='<p class="empty">'+(RO?'Nothing planned for loading.':'No open jobs. Well done.')+'</p>'}
+if(!groups.length){main.innerHTML='<p class="empty">'+(!w?'Open your list once from the WhatsApp message of the factory, then add it to the Home screen from there.':(RO?'Nothing planned for loading.':'No open jobs. Well done.'))+'</p>'}
 var LOAD=RO||(LIST.length&&(LIST[0][0].split('-')[1]=='15'));if(LOAD)document.getElementById('ttl').textContent='LOADING · '+(RO?'VIEW ONLY · ':'')+(w||'');if(RO){var bb=document.querySelector('.bar');if(bb)bb.style.display='none';document.body.style.paddingBottom='24px'}
 groups.forEach(function(g){var sec=document.createElement('section');sec.className='sec';var h=document.createElement('h2');h.textContent=g+'  ('+gmap[g].length+')';if(g.indexOf('LATE')==0)h.style.color='var(--red)';sec.appendChild(h);
  var l=document.createElement('div');l.className='list';
