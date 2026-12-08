@@ -49,11 +49,11 @@ var groups=[],gmap={};
 LIST.forEach(function(a){var code=a[0],dk=(code.split('-')[1]||'');var LT=dk=='15'&&(a[3]||'').indexOf('LATE|')==0;var g=dk=='15'?(LT?'LATE - NOT LOADED ON ITS DATE':'LOADING '+(a[3]||'')):(PART[dk]||dk);
  if(!gmap[g]){gmap[g]=[];groups.push(g)}gmap[g].push({code:code,cn:a[1]||'',co:a[2]||'',day:dk=='15'?(LT?'plan '+a[3].slice(5):''):(a[3]||''),note:a[4]||''})});
 var main=document.getElementById('main');
-if(RO){var tot=LIST.length,rd=LIST.filter(function(a){return !a[4]}).length,lt=LIST.filter(function(a){return (a[3]||'').indexOf('LATE|')==0}).length;
+var LD=RO||(LIST.length&&(LIST[0][0].split('-')[1]=='15'));if(LD){var tot=LIST.length,rd=LIST.filter(function(a){return !a[4]}).length,lt=LIST.filter(function(a){return (a[3]||'').indexOf('LATE|')==0}).length;
  main.innerHTML='';var k=document.createElement('div');k.className='kpis';
  [['TOTAL',tot,'var(--navy)'],['READY',rd,'var(--green)'],['NOT READY',tot-rd,'#d9822b'],['LATE',lt,'var(--red)']].forEach(function(x){var e=document.createElement('div');e.className='kpi';e.innerHTML='<b style="color:'+x[2]+'">'+x[1]+'</b><span>'+x[0]+'</span>';k.appendChild(e)});
  main.appendChild(k);var bd=document.createElement('div');bd.className='board';main.appendChild(bd);
- document.getElementById('ttl').textContent='LOADING PLAN · VIEW ONLY · '+(w||'');var bb=document.querySelector('.bar');if(bb)bb.style.display='none';
+ document.getElementById('ttl').textContent='LOADING PLAN · '+(RO?'VIEW ONLY · ':'')+(w||'');var bb=document.querySelector('.bar');if(bb)bb.style.display='none';document.body.style.paddingBottom='24px';
  if(!groups.length){bd.innerHTML='<p class="empty">Nothing planned for loading.</p>'}
  groups.forEach(function(g){var sec=document.createElement('section');sec.className='sec';var h=document.createElement('h2');var L=g.indexOf('LATE')==0;
   h.textContent=(L?'⚠ OVERDUE':g.replace('LOADING ',''))+'  ·  '+gmap[g].length;if(L)h.className='lt';sec.appendChild(h);var l=document.createElement('div');l.className='list';
