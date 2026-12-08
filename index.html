@@ -28,7 +28,7 @@ button:disabled{background:#b9c2bd}.msg{font-size:13px;color:var(--red);text-ali
 .board label.job.no{background:#fff4e5;border-left-color:#d9822b}.board label.job.lt{border-left-color:var(--red)}
 .board .cn{font-size:15px;font-weight:700}.board .co{font-size:12px;color:var(--mute)}.board .st{font-size:12px;font-weight:600;margin-top:2px;color:var(--green)}.board label.job.no .st{color:#a85a12}
 @media(min-width:900px){.board section.sec{flex:0 0 220px}}
-</style></head><body>
+.board label.job input{float:right;width:26px;height:26px;margin:0 0 4px 8px;accent-color:var(--green)}.board label.job.on{outline:3px solid var(--green);background:#d7f0df}.board label.job.sent{opacity:.45}.board label.job.sent .st::after{content:"  · sent";color:var(--green)}</style></head><body>
 <header><h1 id="ttl">JOB LIST</h1><p id="sub"></p><input id="srch" type="search" placeholder="🔍  Search contract no. (e.g. 1237)" autocomplete="off" style="display:block;width:100%;box-sizing:border-box;margin-top:10px;padding:10px 12px;border:0;border-radius:8px;font-size:16px"><button id="inst" style="display:none;margin-top:10px;background:#fff;color:#1f3864;border:0;border-radius:8px;padding:9px 14px;font-weight:700;font-size:14px">📲 ADD TO HOME SCREEN</button></header>
 <div id="ihelp" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:50;padding:24px"><div style="background:#fff;border-radius:12px;padding:18px;max-width:420px;margin:60px auto;font-size:15px;line-height:1.5;color:#111"><b id="ihT">Add to Home screen</b><div id="ihB" style="margin-top:8px"></div><button onclick="document.getElementById('ihelp').style.display='none'" style="margin-top:14px;width:100%;padding:10px;border:0;border-radius:8px;background:#1f3864;color:#fff;font-weight:700">OK</button></div></div>
 <main id="main"></main>
@@ -53,12 +53,14 @@ var LD=RO||(LIST.length&&(LIST[0][0].split('-')[1]=='15'));if(LD){var tot=LIST.l
  main.innerHTML='';var k=document.createElement('div');k.className='kpis';
  [['TOTAL',tot,'var(--navy)'],['READY',rd,'var(--green)'],['NOT READY',tot-rd,'#d9822b'],['LATE',lt,'var(--red)']].forEach(function(x){var e=document.createElement('div');e.className='kpi';e.innerHTML='<b style="color:'+x[2]+'">'+x[1]+'</b><span>'+x[0]+'</span>';k.appendChild(e)});
  main.appendChild(k);var bd=document.createElement('div');bd.className='board';main.appendChild(bd);
- document.getElementById('ttl').textContent='LOADING PLAN · '+(RO?'VIEW ONLY · ':'')+(w||'');var bb=document.querySelector('.bar');if(bb)bb.style.display='none';document.body.style.paddingBottom='24px';
+ document.getElementById('ttl').textContent='LOADING PLAN · '+(RO?'VIEW ONLY · ':'')+(w||'');if(RO){var bb=document.querySelector('.bar');if(bb)bb.style.display='none';document.body.style.paddingBottom='24px'}
  if(!groups.length){bd.innerHTML='<p class="empty">Nothing planned for loading.</p>'}
  groups.forEach(function(g){var sec=document.createElement('section');sec.className='sec';var h=document.createElement('h2');var L=g.indexOf('LATE')==0;
   h.textContent=(L?'⚠ OVERDUE':g.replace('LOADING ',''))+'  ·  '+gmap[g].length;if(L)h.className='lt';sec.appendChild(h);var l=document.createElement('div');l.className='list';
   gmap[g].forEach(function(it){var lb=document.createElement('label');lb.className='job'+(it.note?' no':'')+(L?' lt':'');
-   lb.innerHTML='<div class="cn"></div><div class="co"></div><div class="st"></div>';lb.children[0].textContent=it.cn;lb.children[1].textContent=it.co+(L?'  ·  '+it.day:'');lb.children[2].textContent=it.note?'● MFG – '+it.note.replace('NOT READY: ','').replace('NOT READY','not ready'):'✔ READY';l.appendChild(lb)});
+   lb.innerHTML='<div class="cn"></div><div class="co"></div><div class="st"></div>';lb.children[0].textContent=it.cn;lb.children[1].textContent=it.co+(L?'  ·  '+it.day:'');lb.children[2].textContent=it.note?'● MFG – '+it.note.replace('NOT READY: ','').replace('NOT READY','not ready'):'✔ READY';
+   if(!RO&&!it.note){if(sent[it.code])lb.classList.add('sent');var cb=document.createElement('input');cb.type='checkbox';cb.value=it.code;lb.insertBefore(cb,lb.firstChild);cb.addEventListener('change',function(){lb.classList.toggle('on',cb.checked);upd()})}
+   l.appendChild(lb)});
   sec.appendChild(l);bd.appendChild(sec)});
  try{window.uefFilter&&window.uefFilter()}catch(e){}
  return}
