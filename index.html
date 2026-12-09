@@ -100,6 +100,25 @@ try{upd()}catch(e){}
 try{window.uefFilter&&window.uefFilter()}catch(e){}
 }
 
+function stockBox(s){var main=document.getElementById('main'),dk=new Date(Date.now()+3*3600e3).toISOString().slice(0,10),n={};
+ (s.it||[]).forEach(function(it,i){n[i]=(s.cur&&s.cur[i])||0});
+ var c=document.createElement('div');c.className='team';c.style.borderLeft='5px solid '+(s.sug?'#d9822b':'var(--green)');
+ var h='<h3>STOCK · TODAY</h3><div><span>Orders ready for you</span><b>'+s.ready+'</b></div><div><span>Target / day</span><b>'+s.t+'</b></div>';
+ h+=s.sug?'<div style="color:#a85a12;font-weight:700;padding-top:4px">Not enough orders → make '+s.sug+' stock'+(s.it.length>1?' (each)':'')+':</div>':'<div style="color:var(--green);font-weight:600;padding-top:4px">You have enough orders - stock only if they are done.</div>';
+ c.innerHTML=h;var L=document.createElement('div');L.className='list';L.style.marginTop='8px';L.style.display='block';L.style.padding='0';c.appendChild(L);
+ var sent=null;try{sent=JSON.parse(localStorage.getItem('uef-stk-'+w+'-'+dk)||'null')}catch(e){}
+ var sb=document.createElement('button');sb.type='button';sb.style.marginTop='10px';sb.style.background='var(--navy)';
+ (s.it||[]).forEach(function(it,i){var r=document.createElement('div');r.className='orow';
+  r.innerHTML='<div class="nm"></div><div class="stp"><button type="button">−</button><b>0</b><button type="button" class="p">+</button></div>';r.children[0].textContent=it;
+  var b=r.querySelector('b');function sh(){b.textContent=n[i];r.classList.toggle('on',n[i]>0);ub()}
+  var bs=r.querySelectorAll('button');bs[0].onclick=function(){if(n[i]>0)n[i]--;sh()};bs[1].onclick=function(){n[i]++;sh()};L.appendChild(r);sh()});
+ c.appendChild(sb);
+ if(sent){var ok=document.createElement('div');ok.className='okmsg';ok.style.margin='8px 0 0';ok.textContent='✔ Stock sent today at '+sent.t+' · '+sent.n+' pcs. Send again only to correct it - the last one counts.';c.appendChild(ok)}
+ function ub(){var t=0;for(var x in n)t+=n[x];sb.disabled=!t;sb.textContent=t?'SEND STOCK  '+t+'  PCS':'Add the stock you made today'}
+ sb.onclick=function(){var pr=[],t=0;for(var i in n)if(n[i]>0){pr.push(s.ix[i]+'X'+n[i]);t+=n[i]}if(!t)return;
+  try{localStorage.setItem('uef-stk-'+w+'-'+dk,JSON.stringify({t:new Date(Date.now()+3*3600e3).toISOString().slice(11,16),n:t}))}catch(e){}
+  location.href=FORM+encodeURIComponent('O-WS-N-'+String(w).toUpperCase().replace(/[^A-Z0-9]+/g,'_')+'-'+pr.join('.'))};
+ ub();var em=main.querySelector('p.empty');if(em&&!LIST.length)em.textContent='No open orders for you now.';var o=document.getElementById('stkbox');if(o)o.remove();c.id='stkbox';main.parentNode.insertBefore(c,main)}
 function startOut(p){var o=p.o,main=document.getElementById('main');var sb=document.getElementById('srch');if(sb)sb.style.display='none';
  var dk=(function(){var k=new Date(Date.now()+3*3600e3);return k.toISOString().slice(0,10)})();
  var DP=o.s=='DP',skey='uef-step-'+w,step='N';if(DP){step='W';try{step=localStorage.getItem(skey)||'W'}catch(e){}}
@@ -135,7 +154,7 @@ function startOut(p){var o=p.o,main=document.getElementById('main');var sb=docum
   location.href=FORM+encodeURIComponent(code)});
  render()}
 if(K){document.getElementById('main').innerHTML='<p class="empty">Loading...</p>';
- fetch(RAW+K+'.json',{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(p){w=p.w;d=p.d;if(p.o){startOut(p);return}LIST=p.j||[];RO=p.ro?1:0;start()})
+ fetch(RAW+K+'.json',{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(p){w=p.w;d=p.d;if(p.o){startOut(p);return}LIST=p.j||[];RO=p.ro?1:0;start();if(p.stk)stockBox(p.stk)})
  .catch(function(){document.getElementById('main').innerHTML='<p class="empty">This list is not available yet. Try again in a minute.</p>'})}
 else{w=q('w');d=q('d');LIST=q('j').split(';').filter(Boolean).map(function(s){return s.split('~')});start()}
 var btn=document.getElementById('send'),msg=document.getElementById('msg');
