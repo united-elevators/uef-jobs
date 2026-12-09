@@ -35,7 +35,7 @@ button:disabled{background:#b9c2bd}.msg{font-size:13px;color:var(--red);text-ali
 <div class="bar"><p class="msg" id="msg"></p><button id="send" disabled>Tick the jobs you finished</button></div>
 <script>
 var FORM='https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=x947sYNh40yjfSigGuQTXBjgtCu_eYNAisXT1kwOalpUNzRXSDhYR0U3U1Q5SjZVTU5CQjhRUDlRWC4u&r36f3d7093ecd46f0a2ac92e4027fec98=';
-var PART={'01':'CABIN BOX','02':'STANDING CABIN','03':'CEILING','04':'COP','05':'PLATFORM','06':'TOP','07':'CHASSIS','08':'CW','09':'CABIN DOOR','10':'LANDING DOOR','11':'CEILING','12':'PLATFORM','13':'TOP','14':'SIDE POST','15':'LOADING'};
+var PART={'01':'CABIN BOX','02':'STANDING CABIN','03':'CEILING','04':'COP','05':'PLATFORM','06':'TOP','07':'CHASSIS','08':'CW','09':'CABIN DOOR','10':'LANDING DOOR','11':'CEILING','12':'PLATFORM','13':'TOP','14':'SIDE POST','15':'LOADING','16':'CW'};
 var MAXLEN=230;
 function q(k){var h=location.hash.slice(1).split('&');for(var i=0;i<h.length;i++){var p=h[i].split('=');if(p[0]==k)return decodeURIComponent((p[1]||'').replace(/\+/g,' '))}return ''}
 var RAW='https://raw.githubusercontent.com/united-elevators/uef-jobs/main/l/';
@@ -64,6 +64,21 @@ var LD=RO||(LIST.length&&(LIST[0][0].split('-')[1]=='15'));if(LD){var tot=LIST.l
   sec.appendChild(l);bd.appendChild(sec)});
  try{window.uefFilter&&window.uefFilter()}catch(e){}
  try{upd()}catch(e){}
+ return}
+if(!RO&&groups.length>1){   // a machine with several parts (CNC AMADA: PLATFORM / TOP / SIDE POST / CW): one card per part, like the dashboard
+ main.innerHTML='';var kp=document.createElement('div');kp.className='kpis';kp.style.gridTemplateColumns='repeat('+Math.min(4,groups.length)+',1fr)';
+ groups.forEach(function(g){var e=document.createElement('div');e.className='kpi';e.style.cursor='pointer';e.innerHTML='<b style="color:var(--navy)">'+gmap[g].length+'</b><span></span>';e.children[1].textContent=g;
+  e.addEventListener('click',function(){var t=document.getElementById('pc-'+g.replace(/\W/g,''));if(t)t.scrollIntoView({behavior:'smooth',inline:'start',block:'nearest'})});kp.appendChild(e)});
+ main.appendChild(kp);var bd=document.createElement('div');bd.className='board';main.appendChild(bd);
+ groups.forEach(function(g){var sec=document.createElement('section');sec.className='sec';sec.id='pc-'+g.replace(/\W/g,'');if(groups.length==2){sec.style.flex='1 1 0';sec.style.maxWidth='none';sec.style.minWidth='0'}var h=document.createElement('h2');h.textContent=g+'  ·  '+gmap[g].length;sec.appendChild(h);
+  var l=document.createElement('div');l.className='list';
+  gmap[g].forEach(function(it){var lb=document.createElement('label');lb.className='job'+(it.note?' no':'');
+   lb.innerHTML='<div class="cn"></div><div class="co"></div><div class="st"></div>';lb.children[0].textContent=it.cn;lb.children[1].textContent=it.co;lb.children[2].textContent=it.note?'✖ '+it.note:(it.day?'transfer '+it.day:'');
+   if(!it.note){if(sent[it.code])lb.classList.add('sent');var cb=document.createElement('input');cb.type='checkbox';cb.value=it.code;lb.insertBefore(cb,lb.firstChild);cb.addEventListener('change',function(){lb.classList.toggle('on',cb.checked);upd()})}
+   l.appendChild(lb)});
+  sec.appendChild(l);bd.appendChild(sec)});
+ try{upd()}catch(e){}
+ try{window.uefFilter&&window.uefFilter()}catch(e){}
  return}
 if(!groups.length){main.innerHTML='<p class="empty">'+(!w?'Open your list once from the WhatsApp message of the factory, then add it to the Home screen from there.':(RO?'Nothing planned for loading.':'No open jobs. Well done.'))+'</p>'}
 var LOAD=RO||(LIST.length&&(LIST[0][0].split('-')[1]=='15'));if(LOAD)document.getElementById('ttl').textContent='LOADING · '+(RO?'VIEW ONLY · ':'')+(w||'');if(RO){var bb=document.querySelector('.bar');if(bb)bb.style.display='none';document.body.style.paddingBottom='24px'}
