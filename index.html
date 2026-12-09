@@ -28,7 +28,13 @@ button:disabled{background:#b9c2bd}.msg{font-size:13px;color:var(--red);text-ali
 .board label.job.no{background:#fff4e5;border-left-color:#d9822b}.board label.job.lt{border-left-color:var(--red)}
 .board .cn{font-size:15px;font-weight:700}.board .co{font-size:12px;color:var(--mute)}.board .st{font-size:12px;font-weight:600;margin-top:2px;color:var(--green)}.board label.job.no .st{color:#a85a12}
 @media(min-width:900px){.board section.sec{flex:0 0 220px}}
-.board label.job input{float:right;width:26px;height:26px;margin:0 0 4px 8px;accent-color:var(--green)}.board label.job.on{outline:3px solid var(--green);background:#d7f0df}.board label.job.sent{opacity:.45}.board label.job.sent .st::after{content:"  · sent";color:var(--green)}</style></head><body>
+.board label.job input{float:right;width:26px;height:26px;margin:0 0 4px 8px;accent-color:var(--green)}.board label.job.on{outline:3px solid var(--green);background:#d7f0df}.board label.job.sent{opacity:.45}.board label.job.sent .st::after{content:"  · sent";color:var(--green)}.seg{display:flex;margin:12px 12px 0;background:#fff;border:1px solid var(--line);border-radius:12px;padding:4px;gap:4px}.seg button{flex:1;height:46px;border:0;border-radius:9px;background:transparent;font-size:15px;font-weight:700;color:var(--mute)}.seg button.on{background:var(--navy);color:#fff}
+.meter{margin:6px 12px 0;height:10px;border-radius:6px;background:#e3e5e8;overflow:hidden}.meter i{display:block;height:100%}
+.orow{display:flex;align-items:center;gap:10px;padding:10px 12px;border-top:1px solid var(--line);min-height:58px}.orow:first-child{border-top:0}.orow .nm{font-weight:600;font-size:16px;flex:1;min-width:0}.orow.on{background:var(--gbg)}
+.stp{display:flex;align-items:center;gap:6px}.stp button{width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:#fff;font-size:24px;font-weight:700;color:var(--navy);padding:0}.stp button.p{background:var(--navy);color:#fff;border-color:var(--navy)}.stp b{width:40px;text-align:center;font-size:20px}
+.team{margin:12px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:14px}.team h3{margin:0 0 6px;font-size:12px;letter-spacing:.06em;color:var(--mute)}.team div{display:flex;justify-content:space-between;gap:8px;padding:3px 0}.team .w{color:#d9822b;font-weight:700}
+.okmsg{margin:12px;background:var(--gbg);border:1px solid #bfe3cd;border-radius:12px;padding:10px 12px;font-size:14px;color:var(--green);font-weight:600}
+</style></head><body>
 <header><h1 id="ttl">JOB LIST</h1><p id="sub"></p><input id="srch" type="search" placeholder="🔍  Search contract no. (e.g. 1237)" autocomplete="off" style="display:block;width:100%;box-sizing:border-box;margin-top:10px;padding:10px 12px;border:0;border-radius:8px;font-size:16px"><button id="inst" style="display:none;margin-top:10px;background:#fff;color:#1f3864;border:0;border-radius:8px;padding:9px 14px;font-weight:700;font-size:14px">📲 ADD TO HOME SCREEN</button></header>
 <div id="ihelp" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:50;padding:24px"><div style="background:#fff;border-radius:12px;padding:18px;max-width:420px;margin:60px auto;font-size:15px;line-height:1.5;color:#111"><b id="ihT">Add to Home screen</b><div id="ihB" style="margin-top:8px"></div><button onclick="document.getElementById('ihelp').style.display='none'" style="margin-top:14px;width:100%;padding:10px;border:0;border-radius:8px;background:#1f3864;color:#fff;font-weight:700">OK</button></div></div>
 <main id="main"></main>
@@ -93,8 +99,43 @@ groups.forEach(function(g){var sec=document.createElement('section');sec.classNa
 try{upd()}catch(e){}
 try{window.uefFilter&&window.uefFilter()}catch(e){}
 }
+
+function startOut(p){var o=p.o,main=document.getElementById('main');var sb=document.getElementById('srch');if(sb)sb.style.display='none';
+ var dk=(function(){var k=new Date(Date.now()+3*3600e3);return k.toISOString().slice(0,10)})();
+ var DP=o.s=='DP',skey='uef-step-'+w,step='N';if(DP){step='W';try{step=localStorage.getItem(skey)||'W'}catch(e){}}
+ var n={};
+ function load(){(o.it||[]).forEach(function(it,i){var c=o.cur&&o.cur[step]&&o.cur[step][i];n[i]=c||0})}
+ function render(){main.innerHTML='';load();
+  document.getElementById('ttl').textContent='TODAY’S OUTPUT · '+w;
+  document.getElementById('sub').textContent=(o.n||'')+(DP?' · '+(step=='S'?'SPOT WELDING':'WELDING'):'')+' · '+dk.split('-').reverse().join('/');
+  if(DP){var sg=document.createElement('div');sg.className='seg';[['S','SPOT WELDING'],['W','WELDING']].forEach(function(b){var e=document.createElement('button');e.textContent=b[1];if(b[0]==step)e.className='on';e.onclick=function(){step=b[0];try{localStorage.setItem(skey,step)}catch(x){}render()};sg.appendChild(e)});main.appendChild(sg)}
+  var sent=null;try{sent=JSON.parse(localStorage.getItem('uef-out-'+w+'-'+dk+'-'+step)||'null')}catch(e){}
+  if(sent){var ok=document.createElement('div');ok.className='okmsg';ok.textContent='✔ Sent today at '+sent.t+'  ·  '+sent.n+' pcs.  Send again only to correct it - the last one counts.';main.appendChild(ok)}
+  var tg=DP?o.t:(o.t||0),ys=o.y?(o.y[step]||0):0;
+  var kp=document.createElement('div');kp.className='kpis';kp.style.gridTemplateColumns='repeat(3,1fr)';
+  kp.innerHTML='<div class="kpi"><b id="otot" style="color:var(--green)">0</b><span>TODAY</span></div><div class="kpi"><b style="color:var(--navy)">'+(tg||'-')+'</b><span>'+(DP?'TEAM TARGET':'TARGET / DAY')+'</span></div><div class="kpi"><b style="color:var(--mute)">'+ys+'</b><span>LAST DAY</span></div>';main.appendChild(kp);
+  var mt=document.createElement('div');mt.className='meter';mt.innerHTML='<i id="omt"></i>';main.appendChild(mt);
+  var L=document.createElement('div');L.className='list';L.style.margin='12px';main.appendChild(L);
+  (o.it||[]).forEach(function(it,i){var r=document.createElement('div');r.className='orow';
+   r.innerHTML='<div class="nm"></div><div class="stp"><button type="button">−</button><b>0</b><button type="button" class="p">+</button></div>';r.children[0].textContent=it;
+   var b=r.querySelector('b');function sh(){b.textContent=n[i];r.classList.toggle('on',n[i]>0);ou()}
+   var bs=r.querySelectorAll('button');bs[0].onclick=function(){if(n[i]>0)n[i]--;sh()};bs[1].onclick=function(){n[i]++;sh()};L.appendChild(r);sh()});
+  if(o.tm&&o.tm.length){var tm=document.createElement('div');tm.className='team';var h='<h3>'+(o.n||'')+' TEAM · TODAY</h3>',ts=0,tw=0;
+   o.tm.forEach(function(x){var v=DP?((x[1]?'SPOT '+x[1]:'')+(x[1]&&x[2]?' · ':'')+(x[2]?'WELD '+x[2]:'')||'-'):(x[1]||'-');ts+=x[1]||0;tw+=x[2]||0;h+='<div><span>'+x[0]+'</span><b>'+v+'</b></div>'});
+   if(DP)h+='<div style="border-top:1px solid #e3e5e8;margin-top:4px;padding-top:6px"><span><b>TEAM</b></span><b>SPOT '+ts+' · WELDED '+tw+'</b></div><div><span>Spot-welded, waiting for welding</span><span class="w">'+(o.wait||0)+'</span></div>';
+   tm.innerHTML=h+'<div style="color:#6b6f76;font-size:12px">'+(p.d||'')+'</div>';main.appendChild(tm)}
+  ou()}
+ function ou(){var t=0;for(var x in n)t+=n[x];var e=document.getElementById('otot');if(e)e.textContent=t;var tg=o.t||0,m=document.getElementById('omt');
+  if(m){m.style.width=(tg?Math.min(100,t/tg*100):0)+'%';m.style.background=t>=tg?'var(--green)':(t>=0.8*tg?'#d9822b':'var(--red)')}
+  var s=document.getElementById('send');s.disabled=!t;s.textContent=t?'SEND  '+t+'  PCS':'Add what you made today'}
+ var old=document.getElementById('send'),nb=old.cloneNode(true);old.parentNode.replaceChild(nb,old);
+ nb.addEventListener('click',function(){var pr=[],t=0;for(var i in n)if(n[i]>0){pr.push(i+'X'+n[i]);t+=n[i]}if(!t)return;
+  var code='O-'+o.s+'-'+step+'-'+String(w).toUpperCase().replace(/[^A-Z0-9]+/g,'_')+'-'+pr.join('.');
+  try{var k=new Date(Date.now()+3*3600e3);localStorage.setItem('uef-out-'+w+'-'+dk+'-'+step,JSON.stringify({t:k.toISOString().slice(11,16),n:t}))}catch(e){}
+  location.href=FORM+encodeURIComponent(code)});
+ render()}
 if(K){document.getElementById('main').innerHTML='<p class="empty">Loading...</p>';
- fetch(RAW+K+'.json',{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(p){w=p.w;d=p.d;LIST=p.j||[];RO=p.ro?1:0;start()})
+ fetch(RAW+K+'.json',{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(p){w=p.w;d=p.d;if(p.o){startOut(p);return}LIST=p.j||[];RO=p.ro?1:0;start()})
  .catch(function(){document.getElementById('main').innerHTML='<p class="empty">This list is not available yet. Try again in a minute.</p>'})}
 else{w=q('w');d=q('d');LIST=q('j').split(';').filter(Boolean).map(function(s){return s.split('~')});start()}
 var btn=document.getElementById('send'),msg=document.getElementById('msg');
