@@ -105,7 +105,7 @@ function stockBox(s){var main=document.getElementById('main'),parts=s.parts||[],
  var h='<h3>STOCK · TODAY</h3><div><span>Your open orders</span><b>'+s.ready+'</b></div>'+(s.late?'<div><span>Late (yours)</span><b style="color:var(--red)">'+s.late+'</b></div>':'')+'<div><span>Target / day</span><b>'+s.t+'</b></div>';
  if(s.inst&&s.inst.length)h+='<div><span>In stock now</span><b>'+s.inst.map(function(x){return (parts.length>1?x[0].charAt(0)+' ':'')+x[1]+' ×'+x[2]}).join(' · ')+'</b></div>';
  h+=s.late?'<div style="color:var(--red);font-weight:700;padding-top:4px">You have '+s.late+' late order'+(s.late>1?'s':'')+' → finish them first. No stock today.</div>'
-   :req?'<div style="color:#a85a12;font-weight:700;padding-top:4px">You must make '+req+' stock today'+(parts.length>1?' ('+req+' PLATFORM + '+req+' TOP)':'')+'. Choose the size:</div>'
+   :req?'<div style="color:#a85a12;font-weight:700;padding-top:4px">You must make '+req+' stock today'+(parts.length>1?': '+req+' PLATFORM + '+req+' TOP, size 120x110.':'. Choose the size:')+'</div>'
    :'<div style="color:var(--green);font-weight:600;padding-top:4px">No stock today - you have enough orders.</div>';
  c.innerHTML=h;
  if(req&&!s.late){var rows={},sb=document.createElement('button');sb.type='button';sb.style.marginTop='10px';sb.style.background='var(--navy)';
@@ -117,12 +117,13 @@ function stockBox(s){var main=document.getElementById('main'),parts=s.parts||[],
     sel.innerHTML='<option value="">size…</option>'+(s.sizes||[]).map(function(z){return '<option>'+z+'</option>'}).join('')+'<option value="*">other…</option>';
     var inp=document.createElement('input');inp.placeholder=pt=='CHASSIS'?'e.g. 135':'e.g. 120x110';inp.style.cssText='display:none;height:44px;font-size:16px;border:1px solid #e3e5e8;border-radius:10px;padding:0 8px;width:110px';
     var st=document.createElement('div');st.className='stp';st.innerHTML='<button type="button">−</button><b>0</b><button type="button" class="p">+</button>';
-    var o={q:q,sz:function(){return sel.value=='*'?inp.value.trim().toLowerCase().replace(/\s+/g,'').replace(/\*/g,'x'):sel.value}};rows[pt].push(o);
+    var FIX=pt!='CHASSIS';if(FIX){sel.innerHTML='<option value="120x110">120x110</option>';sel.disabled=true}   // platform / top stock: always 120x110
+    var o={q:q,sz:function(){return FIX?'120x110':sel.value=='*'?inp.value.trim().toLowerCase().replace(/\s+/g,'').replace(/\*/g,'x'):sel.value}};rows[pt].push(o);
     var bb=st.querySelector('b');function sh(){bb.textContent=o.q;ub()}
     st.querySelectorAll('button')[0].onclick=function(){if(o.q>0)o.q--;sh()};st.querySelectorAll('button')[1].onclick=function(){o.q++;sh()};
     sel.onchange=function(){inp.style.display=sel.value=='*'?'block':'none';if(sel.value=='*')inp.focus();ub()};inp.oninput=ub;
     r.appendChild(sel);r.appendChild(inp);r.appendChild(st);lst.appendChild(r);sh()}
-   var add=document.createElement('button');add.type='button';add.textContent='+ another size';add.style.cssText='height:40px;margin-top:6px;background:#fff;color:var(--navy);border:1px dashed #9aa3b5;font-size:15px';add.onclick=function(){addRow(0)};box.appendChild(add);
+   var add=document.createElement('button');add.type='button';add.textContent='+ another size';add.style.cssText='height:40px;margin-top:6px;background:#fff;color:var(--navy);border:1px dashed #9aa3b5;font-size:15px';add.onclick=function(){addRow(0)};if(pt=='CHASSIS')box.appendChild(add);
    rows[pt].box=box;
    box.upd=function(){var t=0;rows[pt].forEach(function(o){t+=o.q});var e=ttl.querySelector('.cnt');e.textContent=t+' / '+req;e.style.color=t==req?'var(--green)':'var(--red)';return t};
    c.appendChild(box);rows[pt].box=box;addRow(req)});
