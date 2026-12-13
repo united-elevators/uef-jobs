@@ -135,19 +135,20 @@ function stockBox(s){var main=document.getElementById('main'),parts=s.parts||[],
   ub()}
  if(s.cur&&s.cur.length){var ok=document.createElement('div');ok.className='okmsg';ok.style.margin='8px 0 0';ok.textContent='✔ Stock in the system today: '+s.cur.map(function(x){return x[0]+' '+x[1]+' ×'+x[2]}).join(' · ')+'. Send again only to correct it - the last one counts.';c.appendChild(ok)}
  var em=main.querySelector('p.empty');if(em&&!LIST.length)em.textContent='No open orders for you now.';var o=document.getElementById('stkbox');if(o)o.remove();c.id='stkbox';main.parentNode.insertBefore(c,main)}
-function mbcBox(m){var main=document.getElementById('main'),q=m.cur==null?0:m.cur;
+function mbcBox(m){var main=document.getElementById('main'),IT=m.items||['NUT BOLT'],Q=IT.map(function(_,k){return m.cur?(m.cur[k]||0):0});
  var c=document.createElement('div');c.className='team';c.style.borderLeft='5px solid var(--navy)';
- c.innerHTML='<h3>MACHINE BASE · NUT BOLT (CNC)</h3><div><span>Cut today (AMADA + TRUMPF)</span><b>'+(m.day||0)+'</b></div><div><span>Cut, not welded yet</span><b>'+(m.bal||0)+'</b></div>'+
-  '<div style="display:block;font-weight:600;padding-top:4px">How many did <u>this machine</u> cut today?</div>';
- var r=document.createElement('div');r.className='orow';r.style.marginTop='8px';
- var st=document.createElement('div');st.className='stp';st.innerHTML='<button type="button">−</button><b>0</b><button type="button" class="p">+</button>';
- var lb=document.createElement('span');lb.textContent='NUT BOLT  (pcs)';lb.style.cssText='flex:1;font-weight:700';
- r.appendChild(lb);r.appendChild(st);c.appendChild(r);
+ c.innerHTML='<h3>CNC TRUMPF · TODAY</h3><div><span>Machine base cut, not welded yet</span><b>'+(m.bal||0)+'</b></div>'+
+  '<div style="display:block;font-weight:600;padding-top:4px">How many did you cut today?</div>';
+ var bs=[];IT.forEach(function(nm,k){var r=document.createElement('div');r.className='orow';r.style.marginTop='8px';
+  var st=document.createElement('div');st.className='stp';st.innerHTML='<button type="button">−</button><b>0</b><button type="button" class="p">+</button>';
+  var lb=document.createElement('span');lb.textContent=nm;lb.style.cssText='flex:1;font-weight:700';
+  r.appendChild(lb);r.appendChild(st);c.appendChild(r);var b=st.querySelector('b');bs.push(b);
+  st.querySelectorAll('button')[0].onclick=function(){if(Q[k]>0)Q[k]--;ub()};st.querySelectorAll('button')[1].onclick=function(){Q[k]++;ub()}});
  var sb=document.createElement('button');sb.type='button';sb.style.marginTop='10px';c.appendChild(sb);
- var bb=st.querySelector('b');function ub(){bb.textContent=q;var ok=q>0||m.cur!=null;sb.disabled=!ok;sb.style.background=ok?'var(--navy)':'#b9c2bd';sb.textContent=ok?'SEND  '+q+'  PCS':'Add what you cut with +'}
- st.querySelectorAll('button')[0].onclick=function(){if(q>0)q--;ub()};st.querySelectorAll('button')[1].onclick=function(){q++;ub()};
- sb.onclick=function(){location.href=FORM+encodeURIComponent('O-MC-N-'+String(w).toUpperCase().replace(/[^A-Z0-9]+/g,'_')+'-0X'+q)};ub();
- if(m.cur!=null){var ok=document.createElement('div');ok.className='okmsg';ok.style.margin='8px 0 0';ok.textContent='✔ In the system today: '+m.cur+' pcs. Send again only to correct it - the last one counts.';c.appendChild(ok)}
+ function tot(){return Q.reduce(function(a,b){return a+b},0)}
+ function ub(){bs.forEach(function(b,k){b.textContent=Q[k]});var ok=tot()>0||m.cur!=null;sb.disabled=!ok;sb.style.background=ok?'var(--navy)':'#b9c2bd';sb.textContent=ok?'SEND':'Add what you cut with +'}
+ sb.onclick=function(){var p=[];Q.forEach(function(q,k){if(q>0)p.push(k+'X'+q)});if(!p.length)p.push('0X0');location.href=FORM+encodeURIComponent('O-MC-N-'+String(w).toUpperCase().replace(/[^A-Z0-9]+/g,'_')+'-'+p.join('.'))};ub();
+ if(m.cur!=null){var ok=document.createElement('div');ok.className='okmsg';ok.style.margin='8px 0 0';ok.textContent='✔ In the system today. Send again only to correct it - the last one counts.';c.appendChild(ok)}
  var em=main.querySelector('p.empty');if(em&&!LIST.length)em.textContent='No open orders for you now.';var o=document.getElementById('mbcbox');if(o)o.remove();c.id='mbcbox';main.parentNode.insertBefore(c,main)}
 function startOut(p){var o=p.o,main=document.getElementById('main');var sb=document.getElementById('srch');if(sb)sb.style.display='none';
  var dk=(function(){var k=new Date(Date.now()+3*3600e3);return k.toISOString().slice(0,10)})();
