@@ -10,7 +10,7 @@ header{background:var(--navy);color:#fff;padding:14px 16px}header h1{margin:0;fo
 .sec{margin:14px 12px 0}.sec h2{font-size:13px;letter-spacing:.06em;color:var(--mute);margin:0 4px 6px}
 .list{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
 label.job{display:flex;align-items:center;gap:12px;padding:12px 14px;border-top:1px solid var(--line);min-height:56px;cursor:pointer}
-label.job:first-child{border-top:0}label.job input{width:26px;height:26px;accent-color:var(--green);flex:none}
+label.job.ul{border-left:6px solid var(--red);background:#fdecec}label.job.ut{border-left:6px solid #d9822b;background:#fff4e5}label.job.ul .dy{color:var(--red);font-weight:700}label.job.ut .dy{color:#a85a12;font-weight:700}label.job:first-child{border-top:0}label.job input{width:26px;height:26px;accent-color:var(--green);flex:none}
 .cn{font-weight:600;font-size:17px}.co{color:var(--mute);font-size:13px}.dy{margin-left:auto;color:var(--mute);font-size:13px;white-space:nowrap}
 label.job.on{background:var(--gbg)}label.job.no{cursor:default;background:#fbf3f3}label.job.no input{visibility:hidden}.nr{color:var(--red);font-size:13px;font-weight:600}label.job.sent{opacity:.45}label.job.sent .dy::after{content:" · sent";color:var(--green)}
 .bar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:12px 12px calc(12px + env(safe-area-inset-bottom))}
@@ -25,14 +25,14 @@ button:disabled{background:#b9c2bd}.msg{font-size:13px;color:var(--red);text-ali
 .board h2.lt{background:var(--red)}
 .board .list{display:flex;flex-direction:column;gap:6px;background:transparent;border:0}
 .board label.job{display:block;border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--gbg);border-left:5px solid var(--green)}
-.board label.job.no{background:#fff4e5;border-left-color:#d9822b}.board label.job.lt{border-left-color:var(--red)}
+.board label.job.no{background:#fff4e5;border-left-color:#d9822b}.board label.job.ul{background:#fdecec;border-left-color:var(--red)}.board label.job.ut{background:#fff4e5;border-left-color:#d9822b}.board label.job.ul .st{color:var(--red);font-weight:700}.board label.job.ut .st{color:#a85a12;font-weight:700}.board label.job.lt{border-left-color:var(--red)}
 .board .cn{font-size:15px;font-weight:700}.board .co{font-size:12px;color:var(--mute)}.board .st{font-size:12px;font-weight:600;margin-top:2px;color:var(--green)}.board label.job.no .st{color:#a85a12}
 @media(min-width:900px){.board section.sec{flex:0 0 220px}}
 .board label.job input{float:right;width:26px;height:26px;margin:0 0 4px 8px;accent-color:var(--green)}.board label.job.on{outline:3px solid var(--green);background:#d7f0df}.board label.job.sent{opacity:.45}.board label.job.sent .st::after{content:"  · sent";color:var(--green)}.seg{display:flex;margin:12px 12px 0;background:#fff;border:1px solid var(--line);border-radius:12px;padding:4px;gap:4px}.seg button{flex:1;height:46px;border:0;border-radius:9px;background:transparent;font-size:15px;font-weight:700;color:var(--mute)}.seg button.on{background:var(--navy);color:#fff}
 .meter{margin:6px 12px 0;height:10px;border-radius:6px;background:#e3e5e8;overflow:hidden}.meter i{display:block;height:100%}
 .orow{display:flex;align-items:center;gap:10px;padding:10px 12px;border-top:1px solid var(--line);min-height:58px}.orow:first-child{border-top:0}.orow .nm{font-weight:600;font-size:16px;flex:1;min-width:0}.orow.on{background:var(--gbg)}
 .stp{display:flex;align-items:center;gap:6px}.stp button{width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:#fff;font-size:24px;font-weight:700;color:var(--navy);padding:0}.stp button.p{background:var(--navy);color:#fff;border-color:var(--navy)}.stp b{width:40px;text-align:center;font-size:20px}
-.team{margin:12px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:14px}.team h3{margin:0 0 6px;font-size:12px;letter-spacing:.06em;color:var(--mute)}.team div{display:flex;justify-content:space-between;gap:8px;padding:3px 0}.team .w{color:#d9822b;font-weight:700}
+.team{margin:12px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:14px}.team h3{margin:0 0 6px;font-size:12px;letter-spacing:.06em;color:var(--mute)}.team div{display:flex;justify-content:space-between;gap:8px;padding:3px 0}.team div.bn,.team div.bn div{display:block;text-align:center;line-height:1.15}.team .w{color:#d9822b;font-weight:700}
 .okmsg{margin:12px;background:var(--gbg);border:1px solid #bfe3cd;border-radius:12px;padding:10px 12px;font-size:14px;color:var(--green);font-weight:600}
 </style></head><body>
 <header><h1 id="ttl">JOB LIST</h1><p id="sub"></p><input id="srch" type="search" placeholder="🔍  Search contract no. (e.g. 1237)" autocomplete="off" style="display:block;width:100%;box-sizing:border-box;margin-top:10px;padding:10px 12px;border:0;border-radius:8px;font-size:16px"><button id="inst" style="display:none;margin-top:10px;background:#fff;color:#1f3864;border:0;border-radius:8px;padding:9px 14px;font-weight:700;font-size:14px">📲 ADD TO HOME SCREEN</button></header>
@@ -53,7 +53,7 @@ document.getElementById('ttl').textContent='JOB LIST · '+(w||'');
 document.getElementById('sub').textContent='United Elevators Factory'+(d?' · '+d:'');
 var groups=[],gmap={};
 LIST.forEach(function(a){var code=a[0],dk=(code.split('-')[1]||'');var LT=dk=='15'&&(a[3]||'').indexOf('LATE|')==0;var g=dk=='15'?(LT?'LATE - NOT LOADED ON ITS DATE':'LOADING '+(a[3]||'')):(PART[dk]||dk);
- if(!gmap[g]){gmap[g]=[];groups.push(g)}gmap[g].push({code:code,cn:a[1]||'',co:a[2]||'',day:dk=='15'?(LT?'plan '+a[3].slice(5):''):(a[3]||''),note:a[4]||''})});
+ if(!gmap[g]){gmap[g]=[];groups.push(g)}gmap[g].push({code:code,cn:a[1]||'',co:a[2]||'',day:dk=='15'?(LT?'plan '+a[3].slice(5):''):(a[3]||''),note:a[4]||'',u:dk=='15'?'':(a[5]||'')})});
 var main=document.getElementById('main');
 var LD=RO||(LIST.length&&(LIST[0][0].split('-')[1]=='15'));if(LD){var tot=LIST.length,rd=LIST.filter(function(a){return !a[4]}).length,lt=LIST.filter(function(a){return (a[3]||'').indexOf('LATE|')==0}).length;
  main.innerHTML='';var k=document.createElement('div');k.className='kpis';
@@ -76,10 +76,10 @@ if(!RO&&groups.length>1){   // a machine with several parts (CNC AMADA: PLATFORM
  groups.forEach(function(g){var e=document.createElement('div');e.className='kpi';e.style.cursor='pointer';e.innerHTML='<b style="color:var(--navy)">'+gmap[g].length+'</b><span></span>';e.children[1].textContent=g;
   e.addEventListener('click',function(){var t=document.getElementById('pc-'+g.replace(/\W/g,''));if(t)t.scrollIntoView({behavior:'smooth',inline:'start',block:'nearest'})});kp.appendChild(e)});
  main.appendChild(kp);var bd=document.createElement('div');bd.className='board';main.appendChild(bd);
- groups.forEach(function(g){var sec=document.createElement('section');sec.className='sec';sec.id='pc-'+g.replace(/\W/g,'');if(groups.length==2){sec.style.flex='1 1 0';sec.style.maxWidth='none';sec.style.minWidth='0'}var h=document.createElement('h2');h.textContent=g+'  ·  '+gmap[g].length;sec.appendChild(h);
+ groups.forEach(function(g){var sec=document.createElement('section');sec.className='sec';sec.id='pc-'+g.replace(/\W/g,'');if(groups.length==2){sec.style.flex='1 1 0';sec.style.maxWidth='none';sec.style.minWidth='0'}var h=document.createElement('h2');var nu=gmap[g].filter(function(x){return x.u}).length;h.textContent=g+'  ·  '+gmap[g].length+(nu?'   ⏰ '+nu:'');sec.appendChild(h);
   var l=document.createElement('div');l.className='list';
-  gmap[g].forEach(function(it){var lb=document.createElement('label');lb.className='job'+(it.note?' no':'');
-   lb.innerHTML='<div class="cn"></div><div class="co"></div><div class="st"></div>';lb.children[0].textContent=it.cn;lb.children[1].textContent=it.co;lb.children[2].textContent=it.note?'✖ '+it.note:(it.day?'transfer '+it.day:'');
+  gmap[g].forEach(function(it){var lb=document.createElement('label');lb.className='job'+(it.note?' no':'')+(it.u=='L'?' ul':it.u=='T'?' ut':'');
+   lb.innerHTML='<div class="cn"></div><div class="co"></div><div class="st"></div>';lb.children[0].textContent=it.cn;lb.children[1].textContent=it.co;lb.children[2].textContent=it.note?'✖ '+it.note:(it.u=='L'?'LATE  ·  finish today':it.u=='T'?'TODAY  ·  must finish':(it.day?'transfer '+it.day:''));
    if(!it.note){if(sent[it.code])lb.classList.add('sent');var cb=document.createElement('input');cb.type='checkbox';cb.value=it.code;lb.insertBefore(cb,lb.firstChild);cb.addEventListener('change',function(){lb.classList.toggle('on',cb.checked);upd()})}
    l.appendChild(lb)});
   sec.appendChild(l);bd.appendChild(sec)});
@@ -88,12 +88,12 @@ if(!RO&&groups.length>1){   // a machine with several parts (CNC AMADA: PLATFORM
  return}
 if(!groups.length){main.innerHTML='<p class="empty">'+(!w?'Open your list once from the WhatsApp message of the factory, then add it to the Home screen from there.':(RO?'Nothing planned for loading.':'No open jobs. Well done.'))+'</p>'}
 var LOAD=RO||(LIST.length&&(LIST[0][0].split('-')[1]=='15'));if(LOAD)document.getElementById('ttl').textContent='LOADING · '+(RO?'VIEW ONLY · ':'')+(w||'');if(RO){var bb=document.querySelector('.bar');if(bb)bb.style.display='none';document.body.style.paddingBottom='24px'}
-groups.forEach(function(g){var sec=document.createElement('section');sec.className='sec';var h=document.createElement('h2');h.textContent=g+'  ('+gmap[g].length+')';if(g.indexOf('LATE')==0)h.style.color='var(--red)';sec.appendChild(h);
+groups.forEach(function(g){var sec=document.createElement('section');sec.className='sec';var h=document.createElement('h2');var nu=gmap[g].filter(function(x){return x.u}).length;h.textContent=g+'  ('+gmap[g].length+')'+(nu?'  ·  '+nu+' today':'');if(g.indexOf('LATE')==0)h.style.color='var(--red)';sec.appendChild(h);
  var l=document.createElement('div');l.className='list';
- gmap[g].forEach(function(it){var lb=document.createElement('label');lb.className='job'+(sent[it.code]?' sent':'')+(it.note?' no':'');
+ gmap[g].forEach(function(it){var lb=document.createElement('label');lb.className='job'+(sent[it.code]?' sent':'')+(it.note?' no':'')+(it.u=='L'?' ul':it.u=='T'?' ut':'');
   var cb=document.createElement('input');cb.type='checkbox';cb.value=it.code;if(it.note||RO)cb.disabled=true;if(RO)cb.style.display='none';
   var t=document.createElement('div');var c1=document.createElement('div');c1.className='cn';c1.textContent=it.cn;var c2=document.createElement('div');c2.className='co';c2.textContent=it.co;t.appendChild(c1);t.appendChild(c2);if(it.note){var c3=document.createElement('div');c3.className='nr';c3.textContent='✖ '+it.note;t.appendChild(c3)}else if(RO){var c4=document.createElement('div');c4.className='nr';c4.style.color='var(--green)';c4.textContent='✔ READY';t.appendChild(c4)}
-  var dy=document.createElement('span');dy.className='dy';dy.textContent=it.day;
+  var dy=document.createElement('span');dy.className='dy';dy.textContent=(it.u=='L'?'LATE · ':it.u=='T'?'TODAY · ':'')+it.day;
   lb.appendChild(cb);lb.appendChild(t);lb.appendChild(dy);cb.addEventListener('change',function(){lb.classList.toggle('on',cb.checked);upd()});l.appendChild(lb)});
  sec.appendChild(l);main.appendChild(sec)});
 try{upd()}catch(e){}
@@ -135,6 +135,19 @@ function stockBox(s){var main=document.getElementById('main'),parts=s.parts||[],
   ub()}
  if(s.cur&&s.cur.length){var ok=document.createElement('div');ok.className='okmsg';ok.style.margin='8px 0 0';ok.textContent='✔ Stock in the system today: '+s.cur.map(function(x){return x[0]+' '+x[1]+' ×'+x[2]}).join(' · ')+'. Send again only to correct it - the last one counts.';c.appendChild(ok)}
  var em=main.querySelector('p.empty');if(em&&!LIST.length)em.textContent='No open orders for you now.';var o=document.getElementById('stkbox');if(o)o.remove();c.id='stkbox';main.parentNode.insertBefore(c,main)}
+function weekBox(x){var main=document.getElementById('main'),c=document.createElement('div');c.className='team';c.id='wkbox';
+ var col=x.ok?'var(--green)':x.late?'var(--red)':'#d9822b';if(x.kind=='CBX')col=x.kd?'var(--green)':'#d9822b';c.style.borderLeft='5px solid '+col;
+ var h='<h3>THIS WEEK · from '+x.ws+'</h3>';
+ (x.lab||[]).forEach(function(l){h+='<div><span>'+l[0]+'</span><b>'+l[1]+(x.race?'':' / '+x.tgt)+'</b></div>'});
+ if(x.race)x.race.forEach(function(r){h+='<div><span>'+r[0]+'</span><b>'+r[1]+'</b></div>'});
+ if(x.rw)h+='<div><span>Rework (−2 each)</span><b style="color:var(--red)">'+x.rw+'</b></div>';
+ if(x.late)h+='<div><span>Late orders</span><b style="color:var(--red)">'+x.late+'</b></div>';
+ if(x.kind=='CBX'){h=h.replace(/ \/ [0-9]+<\/b>/g,'</b>');h+='<div class="bn" style="text-align:center;padding:10px 0 4px"><div style="font-size:13px;color:#5a6b85;font-weight:600">YOUR BONUS THIS WEEK</div><div style="font-size:40px;font-weight:800;color:'+(x.kd?'var(--green)':'#8a94a6')+'">'+x.kd+' KD</div></div><div style="font-weight:700;color:#a85a12">Every cabin over '+x.rate+' a day = +'+x.per+' KD. Day shift only. Paid every week.</div>';c.innerHTML=h;var o0=document.getElementById('wkbox');if(o0)o0.remove();main.parentNode.insertBefore(c,main);return}
+ var msg=x.race?(x.ok?'✔ You made the most this week - bonus '+x.kd+' KD. Keep going!':'Make '+x.need+' more to pass '+x.race[0][0]+' - the one who makes the most gets '+x.kd+' KD.')
+  :x.ok?'✔ Bonus '+x.kd+' KD this week - keep going!':x.late?'Finish your late orders first - no bonus with late orders.':x.need+' more this week for the '+x.kd+' KD bonus ('+x.tgt+' = '+x.rate+' a day).';
+ h+='<div class="bn" style="text-align:center;padding:10px 0 2px"><div style="font-size:13px;color:#5a6b85;font-weight:600">YOUR BONUS THIS WEEK</div><div style="font-size:40px;font-weight:800;color:'+(x.ok?'var(--green)':'#8a94a6')+'">'+(x.ok?x.kd:0)+' KD'+(x.ok?' ✔':'')+'</div>'+(x.ok?'':'<div style="font-size:13px;color:#a85a12;font-weight:600">reach the target = '+x.kd+' KD</div>')+'</div>';
+ h+='<div style="font-weight:700;padding-top:4px;color:'+col+'">'+msg+'</div>';
+ c.innerHTML=h;var o=document.getElementById('wkbox');if(o)o.remove();main.parentNode.insertBefore(c,main)}
 function mbcBox(m){var main=document.getElementById('main'),IT=m.items||['NUT BOLT'],Q=IT.map(function(_,k){return m.cur?(m.cur[k]||0):0});
  var c=document.createElement('div');c.className='team';c.style.borderLeft='5px solid var(--navy)';
  c.innerHTML='<h3>CNC TRUMPF · TODAY</h3><div><span>Machine base cut, not welded yet</span><b>'+(m.bal||0)+'</b></div>'+
@@ -185,7 +198,7 @@ function startOut(p){var o=p.o,main=document.getElementById('main');var sb=docum
   location.href=FORM+encodeURIComponent(code)});
  render()}
 if(K){document.getElementById('main').innerHTML='<p class="empty">Loading...</p>';
- fetch(RAW+K+'.json',{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(p){w=p.w;d=p.d;if(p.o){startOut(p);return}LIST=p.j||[];RO=p.ro?1:0;start();if(p.stk)stockBox(p.stk);if(p.mbc)mbcBox(p.mbc)})
+ fetch(RAW+K+'.json',{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(p){w=p.w;d=p.d;if(p.o){startOut(p);if(p.o.wk)weekBox(p.o.wk);return}LIST=p.j||[];RO=p.ro?1:0;start();if(p.stk)stockBox(p.stk);if(p.mbc)mbcBox(p.mbc);if(p.wk)weekBox(p.wk)})
  .catch(function(){document.getElementById('main').innerHTML='<p class="empty">This list is not available yet. Try again in a minute.</p>'})}
 else{w=q('w');d=q('d');LIST=q('j').split(';').filter(Boolean).map(function(s){return s.split('~')});start()}
 var btn=document.getElementById('send'),msg=document.getElementById('msg');
