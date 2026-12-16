@@ -198,7 +198,7 @@ function startOut(p){var o=p.o,main=document.getElementById('main');var sb=docum
   location.href=FORM+encodeURIComponent(code)});
  render()}
 if(K){document.getElementById('main').innerHTML='<p class="empty">Loading...</p>';
- fetch(RAW+K+'.json',{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(p){w=p.w;d=p.d;if(p.o){startOut(p);if(p.o.wk)weekBox(p.o.wk);return}LIST=p.j||[];RO=p.ro?1:0;start();if(p.stk)stockBox(p.stk);if(p.mbc)mbcBox(p.mbc);if(p.wk)weekBox(p.wk)})
+ fetch(RAW+K+'.json',{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(p){w=p.w;d=p.d;if(p.o){startOut(p);if(p.o.wk)weekBox(p.o.wk);return}LIST=p.j||[];RO=p.ro?1:0;start();if(p.stk)stockBox(p.stk);if(p.so&&p.so.length)soBox(p.so);if(p.mbc)mbcBox(p.mbc);if(p.wk)weekBox(p.wk)})
  .catch(function(){document.getElementById('main').innerHTML='<p class="empty">This list is not available yet. Try again in a minute.</p>'})}
 else{w=q('w');d=q('d');LIST=q('j').split(';').filter(Boolean).map(function(s){return s.split('~')});start()}
 var btn=document.getElementById('send'),msg=document.getElementById('msg');
@@ -234,4 +234,5 @@ function f(){var v=norm(sb.value);[].forEach.call(document.querySelectorAll('sec
  [].forEach.call(sec.querySelectorAll('label.job'),function(lb){var t=norm(lb.textContent);var ok=!v||t.indexOf(v)>=0;lb.style.display=ok?'':'none';if(ok)n++});
  sec.style.display=n?'':'none'})}
 sb.addEventListener('input',f);window.uefFilter=f})();
+function soBox(so){try{var m=document.querySelector('main')||document.body,c=document.createElement('div');c.style.cssText='margin:12px;padding:12px 14px;border-radius:10px;background:#fff2cc;border:2px solid #c9a227;font:600 16px system-ui;color:#1f3864';c.innerHTML='STOCK 120x110 TODAY<br><span style="font-size:22px">'+so.map(function(x){return x[0]+' x '+x[1]}).join(' &nbsp;+&nbsp; ')+'</span><div style="font:400 13px system-ui;margin-top:4px">STOCK sticker on each piece. Scan the STOCK QR on the AMADA sheet when done.</div>';m.insertBefore(c,m.firstChild)}catch(e){}}
 </script></body></html>
