@@ -100,12 +100,13 @@ try{upd()}catch(e){}
 try{window.uefFilter&&window.uefFilter()}catch(e){}
 }
 
-function stockBox(s){var main=document.getElementById('main'),parts=s.parts||[],req=s.req||0,L={CHASSIS:'C',PLATFORM:'P',TOP:'T'};
+function stockBox(s){var main=document.getElementById('main'),parts=s.parts||[],req=s.req||0,L={CHASSIS:'C',PLATFORM:'P',TOP:'T',CW:'W'};
  var c=document.createElement('div');c.className='team';c.style.borderLeft='5px solid '+(s.late?'var(--red)':req?'#d9822b':'var(--green)');
  var h='<h3>STOCK · TODAY</h3><div><span>Your open orders</span><b>'+s.ready+'</b></div>'+(s.late?'<div><span>Late (yours)</span><b style="color:var(--red)">'+s.late+'</b></div>':'')+'<div><span>Target / day</span><b>'+s.t+'</b></div>';
  if(s.inst&&s.inst.length)h+='<div><span>In stock now</span><b>'+s.inst.map(function(x){return (parts.length>1?x[0].charAt(0)+' ':'')+x[1]+' ×'+x[2]}).join(' · ')+'</b></div>';
- h+=s.late?'<div style="color:var(--red);font-weight:700;padding-top:4px">You have '+s.late+' late order'+(s.late>1?'s':'')+' → finish them first. No stock today.</div>'
-   :req?'<div style="color:#a85a12;font-weight:700;padding-top:4px">You must make '+req+' stock today'+(parts.length>1?': '+req+' PLATFORM + '+req+' TOP, size 120x110.':'. Choose the size:')+'</div>'
+ h+=s.cards?'<div style="color:#a85a12;font-weight:700;padding-top:4px">STOCK today: '+s.cards+' piece'+(s.cards>1?'s':'')+' - they are in your list (STOCK 1, 2 ...). Tick each one when it is done, like an order.</div>'
+   :s.late?'<div style="color:var(--red);font-weight:700;padding-top:4px">You have '+s.late+' late order'+(s.late>1?'s':'')+' → finish them first. No stock today.</div>'
+   :req?'<div style="color:#a85a12;font-weight:700;padding-top:4px">You must make '+req+' stock today'+(parts.length>1?': '+req+' PLATFORM + '+req+' TOP, size 120x110.':parts[0]=='CW'?': '+req+' CW, DBG 130.':'. Choose the size:')+'</div>'
    :'<div style="color:var(--green);font-weight:600;padding-top:4px">No stock today - you have enough orders.</div>';
  c.innerHTML=h;
  if(req&&!s.late){var rows={},sb=document.createElement('button');sb.type='button';sb.style.marginTop='10px';sb.style.background='var(--navy)';
@@ -117,8 +118,8 @@ function stockBox(s){var main=document.getElementById('main'),parts=s.parts||[],
     sel.innerHTML='<option value="">size…</option>'+(s.sizes||[]).map(function(z){return '<option>'+z+'</option>'}).join('')+'<option value="*">other…</option>';
     var inp=document.createElement('input');inp.placeholder=pt=='CHASSIS'?'e.g. 135':'e.g. 120x110';inp.style.cssText='display:none;height:44px;font-size:16px;border:1px solid #e3e5e8;border-radius:10px;padding:0 8px;width:110px';
     var st=document.createElement('div');st.className='stp';st.innerHTML='<button type="button">−</button><b>0</b><button type="button" class="p">+</button>';
-    var FIX=pt!='CHASSIS';if(FIX){sel.innerHTML='<option value="120x110">120x110</option>';sel.disabled=true}   // platform / top stock: always 120x110
-    var o={q:q,sz:function(){return FIX?'120x110':sel.value=='*'?inp.value.trim().toLowerCase().replace(/\s+/g,'').replace(/\*/g,'x'):sel.value}};rows[pt].push(o);
+    var FIX=pt!='CHASSIS',FZ=pt=='CW'?'130':'120x110';if(FIX){sel.innerHTML='<option value="'+FZ+'">'+(pt=='CW'?'DBG 130':FZ)+'</option>';sel.disabled=true}   // platform / top stock: always 120x110
+    var o={q:q,sz:function(){return FIX?FZ:sel.value=='*'?inp.value.trim().toLowerCase().replace(/\s+/g,'').replace(/\*/g,'x'):sel.value}};rows[pt].push(o);
     var bb=st.querySelector('b');function sh(){bb.textContent=o.q;ub()}
     st.querySelectorAll('button')[0].onclick=function(){if(o.q>0)o.q--;sh()};st.querySelectorAll('button')[1].onclick=function(){o.q++;sh()};
     sel.onchange=function(){inp.style.display=sel.value=='*'?'block':'none';if(sel.value=='*')inp.focus();ub()};inp.oninput=ub;
@@ -234,5 +235,5 @@ function f(){var v=norm(sb.value);[].forEach.call(document.querySelectorAll('sec
  [].forEach.call(sec.querySelectorAll('label.job'),function(lb){var t=norm(lb.textContent);var ok=!v||t.indexOf(v)>=0;lb.style.display=ok?'':'none';if(ok)n++});
  sec.style.display=n?'':'none'})}
 sb.addEventListener('input',f);window.uefFilter=f})();
-function soBox(so){try{var m=document.querySelector('main')||document.body,c=document.createElement('div');c.style.cssText='margin:12px;padding:12px 14px;border-radius:10px;background:#fff2cc;border:2px solid #c9a227;font:600 16px system-ui;color:#1f3864';c.innerHTML='STOCK 120x110 TODAY<br><span style="font-size:22px">'+so.map(function(x){return x[0]+' x '+x[1]}).join(' &nbsp;+&nbsp; ')+'</span><div style="font:400 13px system-ui;margin-top:4px">STOCK sticker on each piece. Scan the STOCK QR on the AMADA sheet when done.</div>';m.insertBefore(c,m.firstChild)}catch(e){}}
+function soBox(so){try{var m=document.querySelector('main')||document.body,c=document.createElement('div');c.style.cssText='margin:12px;padding:12px 14px;border-radius:10px;background:#fff2cc;border:2px solid #c9a227;font:600 16px system-ui;color:#1f3864';c.innerHTML='STOCK TODAY<br><span style="font-size:22px">'+so.map(function(x){return x[0]+' x '+x[1]+(x[0]=='CW'?' (DBG 130)':' (120x110)')}).join(' &nbsp;+&nbsp; ')+'</span><div style="font:400 13px system-ui;margin-top:4px">STOCK sticker on each piece. Scan the STOCK QR on the AMADA sheet when done.</div>';m.insertBefore(c,m.firstChild)}catch(e){}}
 </script></body></html>
