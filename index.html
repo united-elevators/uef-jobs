@@ -151,19 +151,24 @@ function weekBox(x){var main=document.getElementById('main'),c=document.createEl
  c.innerHTML=h;var o=document.getElementById('wkbox');if(o)o.remove();main.parentNode.insertBefore(c,main)}
 function mbcBox(m){var main=document.getElementById('main'),IT=m.items||['NUT BOLT'],Q=IT.map(function(_,k){return m.cur?(m.cur[k]||0):0});
  var c=document.createElement('div');c.className='team';c.style.borderLeft='5px solid var(--navy)';
- c.innerHTML='<h3>CNC TRUMPF · TODAY</h3><div><span>Machine base cut, not welded yet</span><b>'+(m.bal||0)+'</b></div>'+
+ c.innerHTML='<h3>'+(m.title||'CNC TRUMPF · TODAY')+'</h3>'+(m.title?'':'<div><span>Machine base cut, not welded yet</span><b>'+(m.bal||0)+'</b></div>')+
   '<div style="display:block;font-weight:600;padding-top:4px">How many did you cut today?</div>';
  var bs=[];IT.forEach(function(nm,k){var r=document.createElement('div');r.className='orow';r.style.marginTop='8px';
   var st=document.createElement('div');st.className='stp';st.innerHTML='<button type="button">−</button><b>0</b><button type="button" class="p">+</button>';
-  var lb=document.createElement('span');lb.textContent=nm;lb.style.cssText='flex:1;font-weight:700';
+  var lb=document.createElement('span');lb.textContent=nm+(m.tg&&m.tg[k]?'  (target '+m.tg[k]+(m.un?' '+m.un[k]:'')+')':'');lb.style.cssText='flex:1;font-weight:700';
   r.appendChild(lb);r.appendChild(st);c.appendChild(r);var b=st.querySelector('b');bs.push(b);
   st.querySelectorAll('button')[0].onclick=function(){if(Q[k]>0)Q[k]--;ub()};st.querySelectorAll('button')[1].onclick=function(){Q[k]++;ub()}});
  var sb=document.createElement('button');sb.type='button';sb.style.marginTop='10px';c.appendChild(sb);
  function tot(){return Q.reduce(function(a,b){return a+b},0)}
  function ub(){bs.forEach(function(b,k){b.textContent=Q[k]});var ok=tot()>0||m.cur!=null;sb.disabled=!ok;sb.style.background=ok?'var(--navy)':'#b9c2bd';sb.textContent=ok?'SEND':'Add what you cut with +'}
- sb.onclick=function(){var p=[];Q.forEach(function(q,k){if(q>0)p.push(k+'X'+q)});if(!p.length)p.push('0X0');location.href=FORM+encodeURIComponent('O-MC-N-'+String(w).toUpperCase().replace(/[^A-Z0-9]+/g,'_')+'-'+p.join('.'))};ub();
+ sb.onclick=function(){var p=[];Q.forEach(function(q,k){if(q>0)p.push(k+'X'+q)});if(!p.length)p.push('0X0');location.href=FORM+encodeURIComponent('O-'+(m.code||'MC')+'-N-'+String(w).toUpperCase().replace(/[^A-Z0-9]+/g,'_')+'-'+p.join('.'))};ub();
  if(m.cur!=null){var ok=document.createElement('div');ok.className='okmsg';ok.style.margin='8px 0 0';ok.textContent='✔ In the system today. Send again only to correct it - the last one counts.';c.appendChild(ok)}
  var em=main.querySelector('p.empty');if(em&&!LIST.length)em.textContent='No open orders for you now.';var o=document.getElementById('mbcbox');if(o)o.remove();c.id='mbcbox';main.parentNode.insertBefore(c,main)}
+function amtBox(a){try{var main=document.getElementById('main'),c=document.createElement('div');c.className='team';c.style.borderLeft='5px solid var(--navy)';
+ var h='<h3>CNC AMADA · TODAY · what you cut</h3><div style="font-size:12px;color:#6b7280"><span>part</span><span>orders + stock = total / target</span></div>';
+ a.forEach(function(x){var t=x[1]+x[2],ok=!x[3]||t>=x[3];h+='<div><span>'+x[0]+'</span><b style="color:'+(x[3]?(ok?'var(--green)':'#d9822b'):'inherit')+'">'+x[1]+' + '+x[2]+' = '+t+(x[3]?' / '+x[3]:'')+'</b></div>'});
+ h+='<div style="display:block;font-size:12px;color:#6b7280;padding-top:4px">Counted from your ticks today. Tick each order and STOCK piece when it is cut.</div>';
+ c.innerHTML=h;var o=document.getElementById('amtbox');if(o)o.remove();c.id='amtbox';main.parentNode.insertBefore(c,main)}catch(e){}}
 function startOut(p){var o=p.o,main=document.getElementById('main');var sb=document.getElementById('srch');if(sb)sb.style.display='none';
  var dk=(function(){var k=new Date(Date.now()+3*3600e3);return k.toISOString().slice(0,10)})();
  var DP=o.s=='DP',skey='uef-step-'+w,step='N';if(DP){step='W';try{step=localStorage.getItem(skey)||'W'}catch(e){}}
@@ -199,7 +204,7 @@ function startOut(p){var o=p.o,main=document.getElementById('main');var sb=docum
   location.href=FORM+encodeURIComponent(code)});
  render()}
 if(K){document.getElementById('main').innerHTML='<p class="empty">Loading...</p>';
- fetch(RAW+K+'.json',{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(p){w=p.w;d=p.d;if(p.o){startOut(p);if(p.o.wk)weekBox(p.o.wk);return}LIST=p.j||[];RO=p.ro?1:0;start();if(p.stk)stockBox(p.stk);if(p.so&&p.so.length)soBox(p.so);if(p.mbc)mbcBox(p.mbc);if(p.wk)weekBox(p.wk)})
+ fetch(RAW+K+'.json',{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(p){w=p.w;d=p.d;if(p.o){startOut(p);if(p.o.wk)weekBox(p.o.wk);return}LIST=p.j||[];RO=p.ro?1:0;start();if(p.stk)stockBox(p.stk);if(p.so&&p.so.length)soBox(p.so);if(p.amt)amtBox(p.amt);if(p.mbc)mbcBox(p.mbc);if(p.wk)weekBox(p.wk)})
  .catch(function(){document.getElementById('main').innerHTML='<p class="empty">This list is not available yet. Try again in a minute.</p>'})}
 else{w=q('w');d=q('d');LIST=q('j').split(';').filter(Boolean).map(function(s){return s.split('~')});start()}
 var btn=document.getElementById('send'),msg=document.getElementById('msg');
