@@ -210,11 +210,11 @@ function startAdmin(p){var A=p.ad,main=document.getElementById('main');document.
  var COL={'NEW':['#e7e6e6','#262626'],'MANUFACTURING':['#ddebf7','#1f3864'],'READY':['#e2efda','#375623'],'DISPATCHED':['#c55a11','#fff']};
  var ALL=(p.stl||[]).slice(),OPEN={};A.o.forEach(function(r){OPEN[N(r[1])+'|'+N(r[2])]=r});
  var cos={};A.o.forEach(function(r){if(r[2])cos[r[2]]=1});
- var ok0=main.querySelector('.kpis');if(ok0)ok0.parentNode.removeChild(ok0);var first=main.firstChild,ins=function(n){main.insertBefore(n,first)};var top=document.createElement('div');top.style.cssText='margin:12px;display:flex;flex-direction:column;gap:8px';ins(top);
+ var ok0=main.querySelector('.kpis');if(ok0)ok0.parentNode.removeChild(ok0);var ORIG=[].slice.call(main.children),FS='PLAN';var first=main.firstChild,ins=function(n){main.insertBefore(n,first)};var top=document.createElement('div');top.style.cssText='margin:12px;display:flex;flex-direction:column;gap:8px';ins(top);
  var q=document.createElement('input');q.type='search';q.placeholder='\uD83D\uDD0E  Contract no.';q.autocomplete='off';q.style.cssText='width:100%;box-sizing:border-box;padding:12px;border:2px solid #f4b183;border-radius:8px;font-size:17px;font-weight:600';top.appendChild(q);
  var cs=document.createElement('select');cs.style.cssText='width:100%;box-sizing:border-box;padding:12px;border:2px solid #f4b183;border-radius:8px;font-size:17px;font-weight:600;background:#fff;color:#1f3864';cs.innerHTML='<option value="">\uD83C\uDFE2  ALL COMPANIES</option>';Object.keys(cos).sort().forEach(function(c){var o=document.createElement('option');o.value=c;o.textContent=c;cs.appendChild(o)});top.appendChild(cs);
- var kp=document.createElement('div');kp.className='kpis';kp.style.gridTemplateColumns='repeat(3,minmax(0,1fr))';ins(kp);
- var lst=document.createElement('div');lst.style.cssText='margin:12px;display:flex;flex-direction:column;gap:8px';ins(lst);var lh=document.createElement('div');lh.style.cssText='margin:16px 12px 0;font:800 15px system-ui;color:#1f3864';lh.textContent='LOADING PLAN \u00b7 NEXT 7 WORKING DAYS';ins(lh);
+ var kp=document.createElement('div');kp.className='kpis';kp.style.gridTemplateColumns='repeat(4,minmax(0,1fr))';ins(kp);
+ var lst=document.createElement('div');lst.style.cssText='margin:12px;display:flex;flex-direction:column;gap:8px';ins(lst);var lh=document.createElement('div');lh.style.cssText='margin:16px 12px 0;font:800 15px system-ui;color:#1f3864';lh.textContent='LOADING PLAN \u00b7 NEXT 7 WORKING DAYS';ins(lh);ORIG.push(lh);
  var pick={},sendBox=document.createElement('div');sendBox.style.cssText='position:fixed;left:0;right:0;bottom:0;padding:10px 12px;background:#1f3864;display:none;gap:8px;align-items:center;z-index:9';
  var sbt=document.createElement('button');sbt.style.cssText='flex:1 1 auto;width:auto;height:auto;margin:0;min-height:48px;border:0;border-radius:10px;background:#f4b183;color:#1f3864;font:800 16px system-ui';var clr=document.createElement('button');clr.textContent='CLEAR';clr.style.cssText='flex:0 0 auto;width:auto;height:auto;margin:0;min-height:48px;padding:0 14px;border:0;border-radius:10px;background:#fff;color:#1f3864;font:700 14px system-ui';
  sendBox.appendChild(sbt);sendBox.appendChild(clr);document.body.appendChild(sendBox);
@@ -238,14 +238,18 @@ function startAdmin(p){var A=p.ad,main=document.getElementById('main');document.
   return d}
  function draw(){var v=N(q.value),c=cs.value,cn=N(c),n={NEW:0,MANUFACTURING:0,READY:0};
   A.o.forEach(function(r){if(cn&&N(r[2])!=cn)return;if(r[3] in n)n[r[3]]++});kp.innerHTML='';
-  [['NEW',n.NEW,'#595959'],['MANUFACTURING',n.MANUFACTURING,'var(--navy)'],['READY',n.READY,'var(--green)']].forEach(function(x){var e=document.createElement('div');e.className='kpi';e.innerHTML='<b style="color:'+x[2]+'">'+x[1]+'</b><span>'+x[0]+'</span>';kp.appendChild(e)});
+  [['NEW',n.NEW,'#595959'],['MANUFACTURING',n.MANUFACTURING,'var(--navy)'],['READY',n.READY,'var(--green)'],['PLAN',LIST.length,'#c55a11']].forEach(function(x){var e=document.createElement('div');e.className='kpi';e.style.cursor='pointer';if(FS==x[0])e.style.outline='3px solid #f4b183';e.innerHTML='<b style="color:'+x[2]+'">'+x[1]+'</b><span>'+(x[0]=='MANUFACTURING'?'MFG':x[0])+'</span>';e.onclick=function(){FS=x[0];q.value='';draw();window.scrollTo(0,kp.offsetTop-10)};kp.appendChild(e)});
+  var showPlan=FS=='PLAN'&&v.length<2;ORIG.forEach(function(el){el.style.display=showPlan?'':'none'});
   lst.innerHTML='';var out=[];
+  if(v.length<2&&FS!='PLAN'){A.o.forEach(function(r){if(cn&&N(r[2])!=cn)return;if(r[3]==FS)out.push([r,1])});
+   var hd=document.createElement('div');hd.style.cssText='font:800 15px system-ui;color:#1f3864;margin-top:4px';hd.textContent=FS+(c?'  \u00b7  '+c:'')+'  ('+out.length+')';lst.appendChild(hd)}
+  else 
   if(v.length>=2){A.o.forEach(function(r){if(cn&&N(r[2])!=cn)return;if(N(r[1]).indexOf(v)>=0)out.push([r,1])});
    ALL.forEach(function(r){if(r[2]!='DISPATCHED')return;if(cn&&N(r[1])!=cn)return;if(N(r[0]).indexOf(v)>=0)out.push([r,0])})}
-  else if(cn){A.o.forEach(function(r){if(N(r[2])==cn)out.push([r,1])})}
+  else if(cn&&FS=='PLAN'){A.o.forEach(function(r){if(N(r[2])==cn)out.push([r,1])})}
   var ORD={'NEW':1,'MANUFACTURING':2,'READY':3};out.sort(function(a,b){var x=a[1]?ORD[a[0][3]]:4,y=b[1]?ORD[b[0][3]]:4;return x-y});
-  if(!out.length){var e=document.createElement('div');e.style.cssText='padding:12px;font:600 15px system-ui;color:#595959';e.textContent=(v.length>=2||cn)?'Nothing found':'Type a contract no. or pick a company';lst.appendChild(e)}
-  out.slice(0,60).forEach(function(x){lst.appendChild(card(x[0],x[1]))});upd()}
+  if(!out.length&&!(FS=='PLAN'&&v.length<2&&!cn)){var e=document.createElement('div');e.style.cssText='padding:12px;font:600 15px system-ui;color:#595959';e.textContent='Nothing found';lst.appendChild(e)}
+  out.slice(0,v.length>=2?60:200).forEach(function(x){lst.appendChild(card(x[0],x[1]))});upd()}
  q.addEventListener('input',draw);cs.addEventListener('change',draw);draw();
  try{var ls=JSON.parse(localStorage.getItem('uef-ad-sent')||'null');if(ls&&Date.now()-ls.t<15*60e3){var nb=document.createElement('div');nb.style.cssText='margin:12px;padding:10px 12px;border-radius:10px;background:#fff2cc;font:600 14px system-ui;color:#7f6000';nb.textContent='Sent '+ls.c.length+' change(s) '+Math.round((Date.now()-ls.t)/60e3)+' min ago - the system updates in a few minutes.';main.insertBefore(nb,main.firstChild)}}catch(e){}}
 if(K){document.getElementById('main').innerHTML='<p class="empty">Loading...</p>';
