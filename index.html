@@ -251,8 +251,8 @@ window.stBox=function(v,c){var b=document.getElementById('stbox');if(!b||!window
  if(!hit.length){var e=document.createElement('div');e.style.cssText='padding:12px 14px;border-radius:10px;background:#fff;font:600 15px system-ui;color:#595959';e.textContent=v.length>=2?'No contract found':'No open contracts';b.appendChild(e);return}
  hit.forEach(function(r){var cl=COL[r[2]]||['#fff2cc','#7f6000'],d=document.createElement('div');d.style.cssText='padding:10px 14px;border-radius:10px;background:#fff;display:flex;justify-content:space-between;align-items:center;gap:10px';
   var l=document.createElement('div');var t1=document.createElement('div');t1.style.cssText='font:700 17px system-ui;color:#1f3864';t1.textContent=r[0];l.appendChild(t1);
-  if(!c){var t2=document.createElement('div');t2.style.cssText='font:13px system-ui;color:#595959';t2.textContent=r[1];l.appendChild(t2)}
-  var s=document.createElement('div');s.style.cssText='padding:7px 12px;border-radius:999px;font:700 14px system-ui;white-space:nowrap;background:'+cl[0]+';color:'+cl[1];s.textContent=r[2];d.appendChild(l);d.appendChild(s);b.appendChild(d)})}
+  var t2=document.createElement('div');t2.style.cssText='font:13px system-ui;color:#595959';t2.textContent=r[1];l.appendChild(t2)
+  var s=document.createElement('div');s.style.cssText='padding:7px 12px;border-radius:999px;font:700 14px system-ui;white-space:nowrap;background:'+cl[0]+';color:'+cl[1];s.textContent=r[2];var rt=document.createElement('div');rt.style.cssText='display:flex;flex-direction:column;align-items:flex-end;gap:4px';rt.appendChild(s);if(r[3]){var dt=document.createElement('div');dt.style.cssText='font:12px system-ui;color:#595959;white-space:nowrap';dt.textContent=r[3];rt.appendChild(dt)}d.appendChild(l);d.appendChild(rt);b.appendChild(d)})}
 function f(){var v=norm(sb.value);[].forEach.call(document.querySelectorAll('section.sec'),function(sec){var n=0;
  [].forEach.call(sec.querySelectorAll('label.job'),function(lb){var t=norm(lb.textContent);var ok=!v||t.indexOf(v)>=0;lb.style.display=ok?'':'none';if(ok)n++});
  sec.style.display=n?'':'none'})}
