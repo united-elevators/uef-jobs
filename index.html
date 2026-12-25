@@ -244,7 +244,16 @@ function startAdmin(p){var A=p.ad,main=document.getElementById('main');document.
  function drawWeek(){var W=A.wk;if(!W){return}var d=box('THIS WEEK  (from '+W.from+')','this  \u00b7  last');
   [['New orders in',0],['Transferred to MFG',1],['Ready',2],['Delivered',3],['Avg days in production',4]].forEach(function(x){var a=W.now[x[1]],b=W.last[x[1]];var up=(a!==''&&b!=='')?(x[1]==4?(a<=b?'#375623':'#c00000'):(a>=b?'#375623':'#c55a11')):'#262626';line(d,x[0],(a===''?'-':a)+'   \u00b7   '+(b===''?'-':b),up,true)});
   var d2=box('LATE NOW  \u00b7  held by',String((W.late||[]).reduce(function(s,x){return s+x[1]},0)));if(!(W.late||[]).length)line(d2,'Nothing late in manufacturing','','#375623');(W.late||[]).forEach(function(x){line(d2,x[0],x[1]+' orders','#c00000',true)})}
- function drawBL(){var H=A.hi||[];if(H.length<2){var e=document.createElement('div');e.style.cssText='padding:12px;font:600 15px system-ui;color:#595959';e.textContent='No backlog data yet';lst.appendChild(e);return}
+ function drawStb(){var S=A.stb;if(!S||!S.rate)return;var r=S.rate,nm=Math.round(r*6.5),g=Math.round(r*7),y=Math.round(r*8),dy=Math.round(S.mfg/r*10)/10;
+  var col=S.mfg<=g?'#1E7B34':S.mfg<=y?'#B7791F':'#c00000',lab=S.mfg<=g?'STABLE':S.mfg<=y?'WATCH':'NOT STABLE';
+  var d=box('IS THE FACTORY STABLE?','');var h=document.createElement('div');h.style.cssText='background:'+col+';color:#fff;border-radius:10px;padding:10px 12px;margin:2px 0 8px;display:flex;justify-content:space-between;align-items:center';
+  h.innerHTML='<b style="font:800 18px system-ui">'+lab+'</b><span style="font:700 13px system-ui">MFG '+S.mfg+'  \u00b7  '+dy+' days</span>';d.appendChild(h);
+  line(d,'Transferred / day (last 6 days)',String(r));line(d,'MFG normal (\u00d7 6.5 days)',String(nm));
+  line(d,'\uD83D\uDFE2 green up to',String(g),'#1E7B34');line(d,'\uD83D\uDFE1 yellow up to',String(y),'#B7791F');line(d,'\uD83D\uDD34 red above',String(y),'#c00000');
+  line(d,'MFG now',String(S.mfg),col,true);line(d,'MFG days (normal 6.5)',dy+' days',col,true);
+  var wc=S.rdW>=S.inW?'#1E7B34':(S.rdW>=S.inW*0.85?'#B7791F':'#c00000');line(d,'This week ('+S.from+')  IN \u00b7 READY',S.inW+'  \u00b7  '+S.rdW,wc,true);
+  var t=box('NORMAL MFG BY TRANSFER RATE','per day \u2192 MFG');[6,7,8,9,10,11,12].forEach(function(x){line(t,x+' a day',Math.round(x*6.5)+'   (green \u2264 '+Math.round(x*7)+')',Math.abs(x-r)<0.5?'#1f3864':'#262626',Math.abs(x-r)<0.5)})}
+ function drawBL(){drawStb();var H=A.hi||[];if(H.length<2){var e=document.createElement('div');e.style.cssText='padding:12px;font:600 15px system-ui;color:#595959';e.textContent='No backlog data yet';lst.appendChild(e);return}
   var S=[['NEW waiting',1,'#7f7f7f'],['In MANUFACTURING',2,'#1f3864'],['READY waiting dispatch',3,'#1E7B34']];
   var d=box('BACKLOG  \u00b7  last '+H.length+' working days','today');var W=340,Hh=200,L=30,R=18,T=10,B=24,mx=0;H.forEach(function(r){S.forEach(function(s){mx=Math.max(mx,r[s[1]])})});mx=Math.ceil((mx+5)/10)*10;
   var X=function(i){return L+i*(W-L-R)/(H.length-1)},Y=function(v){return T+(Hh-T-B)*(1-v/mx)};
