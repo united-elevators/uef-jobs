@@ -441,4 +441,11 @@ function f(){var v=norm(sb.value);[].forEach.call(document.querySelectorAll('sec
  sec.style.display=n?'':'none'})}
 sb.addEventListener('input',f);window.uefFilter=f})();
 function soBox(so){try{var m=document.querySelector('main')||document.body,c=document.createElement('div');c.style.cssText='margin:12px;padding:12px 14px;border-radius:10px;background:#fff2cc;border:2px solid #c9a227;font:600 16px system-ui;color:#1f3864';c.innerHTML='STOCK TODAY<br><span style="font-size:22px">'+so.map(function(x){return x[0]+' x '+x[1]+(x[0]=='CW'?' (DBG 130)':' (120x110)')}).join(' &nbsp;+&nbsp; ')+'</span><div style="font:400 13px system-ui;margin-top:4px">STOCK sticker on each piece. Scan the STOCK QR on the AMADA sheet when done.</div>';m.insertBefore(c,m.firstChild)}catch(e){}}
+
+// auto refresh: when the app comes back to the screen, and every 5 min while open - never while ticking / typing
+(function(){var T0=Date.now();function busy(){if(document.querySelector('input:checked'))return 1;var a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return 1;var f=document.querySelectorAll('input[type=text],input[type=number],input[type=search],input:not([type]),textarea');for(var i=0;i<f.length;i++)if(f[i].value)return 1;return 0}
+function go(){if(typeof K==='undefined'||!K)return;if(Date.now()-T0<60e3)return;if(busy())return;location.reload()}
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')go()});
+window.addEventListener('pageshow',function(e){if(e.persisted)go()});
+setInterval(function(){if(document.visibilityState==='visible')go()},5*60e3)})();
 </script></body></html>
