@@ -42,7 +42,7 @@ button:disabled{background:#b9c2bd}.msg{font-size:13px;color:var(--red);text-ali
 <script>
 var LG='ar';try{LG=localStorage.getItem('uef-lang')||'ar'}catch(e){}function TT(en,ar){return LG=='ar'?ar:en}
 var FORM='https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=x947sYNh40yjfSigGuQTXBjgtCu_eYNAisXT1kwOalpUNzRXSDhYR0U3U1Q5SjZVTU5CQjhRUDlRWC4u&r36f3d7093ecd46f0a2ac92e4027fec98=';
-var PART={'01':'CABIN BOX','02':'STANDING CABIN','03':'CEILING','04':'COP','05':'PLATFORM','06':'TOP','07':'CHASSIS','08':'CW','09':'CABIN DOOR','10':'LANDING DOOR','11':'CEILING','12':'PLATFORM','13':'TOP','14':'SIDE POST','15':'LOADING','16':'CW','21':'DOOR FRAME STEEL','22':'CW EXTRA','23':'CHASSIS EXTRA','24':'CABIN DOOR EXTRA','25':'LANDING DOOR EXTRA','26':'DOOR PANEL EXTRA'};
+var PART={'01':'CABIN BOX','02':'STANDING CABIN','03':'CEILING','04':'COP','05':'PLATFORM','06':'TOP','07':'CHASSIS','08':'CW','09':'CABIN DOOR','10':'LANDING DOOR','11':'CEILING','12':'PLATFORM','13':'TOP','14':'SIDE POST','15':'LOADING','16':'CW','17':'CHASSIS','21':'DOOR FRAME STEEL','22':'CW EXTRA','23':'CHASSIS EXTRA','24':'CABIN DOOR EXTRA','25':'LANDING DOOR EXTRA','26':'DOOR PANEL EXTRA'};
 var MAXLEN=230;
 function q(k){var h=location.hash.slice(1).split('&');for(var i=0;i<h.length;i++){var p=h[i].split('=');if(p[0]==k)return decodeURIComponent((p[1]||'').replace(/\+/g,' '))}return ''}
 var RAW='https://raw.githubusercontent.com/united-elevators/uef-jobs/main/l/';
@@ -357,7 +357,7 @@ function startAdmin(p){var A=p.ad,main=document.getElementById('main');document.
   var a=H[H.length-1],w=H[Math.max(0,H.length-7)];var d2=box('TODAY vs 1 WEEK AGO','now  \u00b7  '+w[0]);
   S.forEach(function(s){var n=a[s[1]],o=w[s[1]],df=n-o;line(d2,s[0],n+'   \u00b7   '+o+'   ('+(df>0?'+':'')+df+')',s[1]==3?'#262626':(df<0?'#375623':(df>0?'#c00000':'#262626')),true)});
   var d3=box('DAY BY DAY','NEW \u00b7 MFG \u00b7 READY');H.slice(-10).reverse().forEach(function(r){line(d3,r[0],r[1]+'  \u00b7  '+r[2]+'  \u00b7  '+r[3])})}
- function secChips(){var grp=[['',A.p||[]],['CNC',['CNC PLATFORM','CNC TOP','CNC SIDE POST','CNC CEILING','CNC CW'].filter(function(k){return (A.ds||{})[k]})],['MACHINES',Object.keys(A.mo||{})]];
+ function secChips(){var grp=[['',A.p||[]],['CNC',['CNC PLATFORM','CNC TOP','CNC SIDE POST','CNC CEILING','CNC CW','CNC CHASSIS'].filter(function(k){return (A.ds||{})[k]})],['MACHINES',Object.keys(A.mo||{})]];
   grp.forEach(function(gp){if(!gp[1].length)return;if(gp[0]){var t=document.createElement('div');t.style.cssText='font:800 12px system-ui;color:#595959;margin-top:2px';t.textContent=gp[0];lst.appendChild(t)}
    var w=document.createElement('div');w.style.cssText='display:flex;flex-wrap:wrap;gap:6px';gp[1].forEach(function(pn){var on=FS=='DO'&&SEC==pn;var b=document.createElement('button');b.textContent=gp[0]=='MACHINES'?'CNC '+pn:pn;b.style.cssText='width:auto;height:auto;margin:0;padding:8px 10px;border-radius:8px;font:700 13px system-ui;border:2px solid '+(on?'#c55a11':'#bfbfbf')+';background:'+(on?'#f4b183':'#fff')+';color:#1f3864';b.onclick=function(){FS='DO';SEC=pn;draw();window.scrollTo(0,kp.offsetTop-10)};w.appendChild(b)});lst.appendChild(w)})}
  function drawMachine(){var M=(A.mo||{})[SEC]||[];var hd=document.createElement('div');hd.style.cssText='font:800 15px system-ui;color:#1f3864;margin-top:4px';hd.textContent='CNC '+SEC+'  \u00b7  output last 7 days';lst.appendChild(hd);
