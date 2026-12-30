@@ -264,7 +264,8 @@ function startAdmin(p){var A=p.ad,main=document.getElementById('main');document.
   ['sd','SPEED m/s','sel',['1','1.6','1.75','2','2.5']],['sp','SIDE POST','sel','st'],['ns','NO. OF STOPS','num'],['nd','NO. OF DOORS','num'],['op','OPENING','sel','op'],['dh','DOOR HEIGHT cm','num'],['se','SENSOR','sel','se'],
   ['dt','DOOR TYPE','sel','dt'],['cf','CABIN DOOR finish','sel','cf'],['q1','STEEL landing doors QTY','num'],['t1','STEEL TYPE','sel','st'],
   ['cw','CABIN W cm (inside width)','num'],['cd','CABIN D cm (inside depth)','num'],['do','DOOR OPENING cm','num'],['el','ENTRANCE L cm','num'],['fd','CAR FRAME D.B.G cm','num'],['wd','CW D.B.G cm','num']];
- var AIH=['"3S" written beside the door opening = SENSOR: FULL SENSOR. It is NOT an entrance size (do not read it as 35).',
+ var AIH=['"3S" (it can look like "35", "3s" or a 3 with a small S) written ABOVE, under or beside the DOOR OPENING number (e.g. 3S over 80) = SENSOR: FULL SENSOR. It is never a size. If there is no 3S mark, leave the sensor out.',
+  'BUILDING TYPE: if the form does not say BUILDING, it is VILLA (the standard).',
   'CLIENT NAME is often "<company short> - <customer>", e.g. "HY - ..." = COMPANY HYDRA; the rest is the CUSTOMER.','A number written beside the client name (e.g. 1143) is the CONTRACT NO.',
   '"No landing door" = n4 0 (cabin door only).','ENTRANCE L is usually (CABIN W - DOOR OPENING) / 2; if a side number does not fit, leave el out and add it to unsure.',
   '"<N> STOPS" written anywhere on the page (often at the top) = NO. OF STOPS.','In this handwriting a "2" can look like a "7" and a "0" like an "8": check digits carefully (e.g. contract 207, not 707).',
@@ -297,6 +298,8 @@ function startAdmin(p){var A=p.ad,main=document.getElementById('main');document.
      else if(f[2]=='num'){var n=v.replace(',','.').match(/\d+(\.\d+)?/);if(!n){U[f[0]]=1;return}v=n[0]}
      else if(f[2]=='flag')v=/^(1|yes|true)$/i.test(v)?'1':'0';
      else v=v.replace(/[^\x20-\x7E]/g,'').slice(0,80);F[f[0]]=v});
+    var CS=(N.cs||{})[String(F.co||'').toUpperCase()];if(CS){[['n1',6],['n2',7],['n3',8],['n4',9]].forEach(function(z){F[z[0]]=CS[z[1]]=='NO'?'0':(F[z[0]]==='0'?'0':'1')});if(F.n2=='0')delete F.wd;if(F.n3=='0')delete F.cf;if(F.n4=='0'){delete F.q1;delete F.t1}if(F.n3=='0'&&F.n4=='0'){delete F.dt;delete F.op;delete F.se;delete F.dh}}
+    if(!F.bt)F.bt='VILLA';if(F.bt=='VILLA'){if(!F.mo)F.mo='UNITED MODEL';if(!F.cl)F.cl='9';if(!F.dh)F.dh='200'}
     if(!F.dt&&F.co){var ho=/^HEAD OFFICE (VICTOR|ERFAN|SHAJI)/.test(F.co);F.dt=ho?'MITSUBISHI':'2SG';if(ho)U.dt=1}
     done({f:F,u:Object.keys(U),note:String(o.note||'').replace(/[^\x20-\x7E]/g,'').slice(0,300)})})
    .catch(function(e){done(null,'No connection to the AI: '+(e&&e.message||e))})})}
@@ -307,6 +310,7 @@ function startAdmin(p){var A=p.ad,main=document.getElementById('main');document.
   var bld=function(){return U(F.bt)=='BUILDING'},lay=function(){var p=U(F.dp);return p=='DOUBLE'||p=='CORNER'?p:'SINGLE'},cab=function(){return F.n3=='1'},lan=function(){return F.n4=='1'},drs=function(){return cab()||lan()},gh=function(){var c=U(F.co);return c=='GENERAL'||c=='HYDRA'};
   var CDV=function(i){var c=N.cdt||{},a=(c[U(F.co)]||[])[i]||'';return a||((c.DEFAULT||[])[i]||'')};
   var AUTO=function(k){F._m=F._m||{};var M=F._m;if(k&&k!='co'&&k!='bt'&&k!='op'&&k!='ca'&&k!='sd'){if(String(F[k]||'')==='')delete M[k];else M[k]=1}
+   if(k=='co'){var C2=(N.cs||{})[U(F.co)];if(C2){[['n1',6],['n2',7],['n3',8],['n4',9]].forEach(function(z){F[z[0]]=C2[z[1]]=='NO'?'0':'1'})}}
    if(k=='bt'){if(U(F.bt)=='VILLA'){F.mo='UNITED MODEL';F.cl='9';F.sd=''}else if(U(F.bt)=='BUILDING'){F.mo='';F.cl='';F.sd=''}delete M.mo;delete M.cl}
    var A2=function(x,v){if(!M[x])F[x]=v};
    A2('dh',U(F.bt)=='VILLA'?'200':(U(F.bt)=='BUILDING'?'210':''));
@@ -330,13 +334,13 @@ function startAdmin(p){var A=p.ad,main=document.getElementById('main');document.
    if(sec[0]=='NEEDED'){var g=document.createElement('div');g.style.cssText='display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px';b.appendChild(g)}
    sec[1].forEach(function(fd){var k=fd[0],w=document.createElement('div'),inp;
     if(fd[2]=='note'){var nd=document.createElement('div');nd.style.cssText='background:#fff2cc;border:1px solid #bf8f00;border-radius:8px;padding:8px 10px;font:600 13px system-ui;color:#7f6000';nd.textContent='CABIN DOOR / LANDING DOORS are not ticked in NEEDED above. Tick them to choose the DOOR TYPE, CABIN DOOR FINISH and the STEEL landing doors.';b.appendChild(nd);R.push([fd,nd]);return}
-    if(fd[2]=='chk'){inp=document.createElement('button');inp.type='button';inp.style.cssText='width:auto;height:auto;min-height:44px;border-radius:8px;font:700 14px system-ui;padding:8px';var paint=function(){var on=F[k]=='1';inp.textContent=(on?'\u2713  ':'\u2715  ')+fd[1];inp.style.background=on?'#e2efda':'#f2f2f2';inp.style.color=on?'#1E7B34':'#7f7f7f';inp.style.border='1px solid '+(on?'#1E7B34':'#bfbfbf')};paint();inp.onclick=function(){F[k]=F[k]=='1'?'0':'1';paint();save();upd()};g.appendChild(inp);R.push([fd,inp]);return}
+    if(fd[2]=='chk'){inp=document.createElement('button');inp.type='button';inp.style.cssText='width:auto;height:auto;min-height:44px;border-radius:8px;font:700 14px system-ui;padding:8px';var paint=function(){var on=F[k]=='1';inp.textContent=(on?'\u2713  ':'\u2715  ')+fd[1];inp.style.background=on?'#e2efda':'#f2f2f2';inp.style.color=on?'#1E7B34':'#7f7f7f';inp.style.border='1px solid '+(on?'#1E7B34':'#bfbfbf')};paint();inp._p=paint;inp.onclick=function(){F[k]=F[k]=='1'?'0':'1';paint();save();upd()};g.appendChild(inp);R.push([fd,inp]);return}
     w.innerHTML='<div style="font:600 12px system-ui;color:#595959;margin-bottom:3px"></div>';w.children[0].textContent=fd[1];
     if(fd[2]=='sel'){inp=document.createElement('select');inp.style.cssText=ist;var fill=function(){var o=typeof fd[3]=='string'?(N[fd[3]]||[]):fd[3];inp.innerHTML='';var e0=document.createElement('option');e0.value='';e0.textContent='\u2014';inp.appendChild(e0);o.forEach(function(x){var e=document.createElement('option');e.value=x;e.textContent=x;inp.appendChild(e)});if(F[k]&&o.indexOf(F[k])<0){var e2=document.createElement('option');e2.value=F[k];e2.textContent=F[k];inp.appendChild(e2)}inp.value=F[k]||''};fill();inp.onchange=function(){F[k]=inp.value;AUTO(k);save();upd()}}
     else{inp=document.createElement('input');inp.style.cssText=ist;inp.value=F[k]||'';if(fd[5])inp.placeholder=fd[5];if(fd[2]=='num'){inp.inputMode='decimal'}if(fd[2]=='list'){var dl=document.createElement('datalist');dl.id='nol_'+k;w.appendChild(dl);inp.setAttribute('list',dl.id);inp.onfocus=function(){dl.innerHTML='';(fd[3]()||[]).forEach(function(x){var e=document.createElement('option');e.value=x;dl.appendChild(e)})}}inp.oninput=function(){F[k]=inp.value;save();if(k=='q1'||k=='q2'||k=='q3'||k=='ft')upd()};inp.onchange=function(){F[k]=inp.value;AUTO(k);save();upd()}}
     if(F._ai){var un=(F._un||[]).indexOf(k)>=0,ai=F._ai.indexOf(k)>=0;if(un){inp.style.border='2px solid #c00000';inp.style.background='#fde8e8';w.children[0].textContent+='   \u26A0 CHECK (from photo)';w.children[0].style.color='#c00000'}else if(ai){inp.style.border='2px solid #2f75b5';inp.style.background='#ddebf7';w.children[0].textContent+='   \uD83D\uDCF7 from photo';w.children[0].style.color='#1f4e79'}}
     w.appendChild(inp);b.appendChild(w);R.push([fd,inp,w])});lst.appendChild(b)});
-  var upd=function(){R.forEach(function(r){var fd=r[0];var sh=!fd[4]||fd[4]();(r[2]||r[1]).style.display=sh?'':'none';if(fd[2]=='sel'&&r[1].value!==(F[fd[0]]||''))r[1].value=F[fd[0]]||'';if((fd[2]=='num'||fd[2]=='txt'||fd[2]=='list')&&r[1]!==document.activeElement&&r[1].value!==(F[fd[0]]||''))r[1].value=F[fd[0]]||''})};AUTO('');upd();
+  var upd=function(){R.forEach(function(r){var fd=r[0];if(fd[2]=='chk'&&r[1]._p)r[1]._p();var sh=!fd[4]||fd[4]();(r[2]||r[1]).style.display=sh?'':'none';if(fd[2]=='sel'&&r[1].value!==(F[fd[0]]||''))r[1].value=F[fd[0]]||'';if((fd[2]=='num'||fd[2]=='txt'||fd[2]=='list')&&r[1]!==document.activeElement&&r[1].value!==(F[fd[0]]||''))r[1].value=F[fd[0]]||''})};AUTO('');upd();
   var chk=function(){var m=[],v=function(k){return String(F[k]||'').trim()};
    if(!v('co'))m.push('COMPANY');if(gh()&&!v('cu'))m.push('CUSTOMER');if(!v('cn'))m.push('CONTRACT NO');if(v('od')&&!/^\d{1,2}\/\d{1,2}\/\d{4}$/.test(v('od')))m.push('ORDER DATE: dd/mm/yyyy');
    if(!v('bt'))m.push('BUILDING TYPE');if(!v('sy'))m.push('MACHINE');if(!v('dp'))m.push('DOOR POSITION');
